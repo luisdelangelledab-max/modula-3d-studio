@@ -352,6 +352,116 @@ async function boot() {
     });
   });
 
+  // Clickable Residencial tabs work even if reduced-motion is active
+  const resSection = document.getElementById("oferta-residencial");
+  const resSlides = [...document.querySelectorAll("#res-stage .res-slide")];
+  const resBtns = [...document.querySelectorAll("#res-tabs .tipo-btn")];
+  const resCounterNum = document.getElementById("res-counter-num");
+  const resCounterFill = document.getElementById("res-counter-fill");
+  const resCounterName = document.getElementById("res-counter-name");
+  const resCapSeal = document.getElementById("res-cap-seal");
+  const resCapText = document.getElementById("res-cap-text");
+  const resBeam = document.getElementById("res-wipe-beam");
+
+  let activeRes = 0;
+  let resAnim = null;
+
+  const showResSlide = (nextIdx, direction = 1, instant = false) => {
+    if (!resSlides.length) return;
+    const targetIdx = Math.max(0, Math.min(resSlides.length - 1, nextIdx));
+    if (targetIdx === activeRes && !instant) return;
+
+    const prevSlide = resSlides[activeRes];
+    const nextSlide = resSlides[targetIdx];
+    activeRes = targetIdx;
+
+    resBtns.forEach((b, i) => {
+      const on = i === targetIdx;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", String(on));
+    });
+    if (resCounterNum) resCounterNum.textContent = `${String(targetIdx + 1).padStart(2, "0")} / ${String(resSlides.length).padStart(2, "0")}`;
+    if (resCounterFill) resCounterFill.style.transform = `scaleX(${((targetIdx + 1) / resSlides.length).toFixed(3)})`;
+    if (resCounterName) resCounterName.textContent = nextSlide.dataset.label || "";
+    if (resCapSeal) resCapSeal.textContent = nextSlide.dataset.seal || "RENDER";
+    if (resCapText) resCapText.textContent = nextSlide.dataset.cap || "";
+
+    resAnim?.kill();
+
+    if (instant || reduceMotion || !window.gsap) {
+      resSlides.forEach((s, i) => {
+        s.classList.toggle("is-active", i === targetIdx);
+        s.classList.remove("is-leaving");
+        if (window.gsap) gsap.set(s, { clearProps: "all" });
+      });
+      return;
+    }
+
+    resSlides.forEach((s) => {
+      if (s !== prevSlide && s !== nextSlide) {
+        s.classList.remove("is-active", "is-leaving");
+        gsap.set(s, { opacity: 0, visibility: "hidden" });
+      }
+    });
+
+    const fromRight = direction >= 0;
+    const startClip = fromRight ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)";
+    const prevImg = prevSlide.querySelector("img, .res-blueprint-plate");
+    const nextImg = nextSlide.querySelector("img, .res-blueprint-plate");
+
+    prevSlide.classList.remove("is-active");
+    prevSlide.classList.add("is-leaving");
+    nextSlide.classList.add("is-active");
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        prevSlide.classList.remove("is-leaving");
+        gsap.set(prevSlide, { opacity: 0, visibility: "hidden", clearProps: "filter" });
+        if (prevImg) gsap.set(prevImg, { clearProps: "transform,filter" });
+        if (resBeam) gsap.set(resBeam, { opacity: 0 });
+      },
+    });
+
+    tl.set(nextSlide, { opacity: 1, visibility: "visible", clipPath: startClip }, 0);
+    if (nextImg) tl.fromTo(nextImg, { scale: 1.08 }, { scale: 1, duration: 0.78, ease: "power3.out" }, 0);
+
+    tl.to(prevSlide, { opacity: 0.22, duration: 0.65, ease: "power2.out" }, 0);
+    if (prevImg) tl.to(prevImg, { scale: 1.05, filter: "blur(4px)", duration: 0.65, ease: "power2.out" }, 0);
+
+    tl.to(nextSlide, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.72, ease: "power3.inOut" }, 0);
+
+    if (resBeam) {
+      tl.fromTo(
+        resBeam,
+        { left: fromRight ? "100%" : "0%", opacity: 0.95 },
+        { left: fromRight ? "0%" : "100%", opacity: 0, duration: 0.72, ease: "power3.inOut" },
+        0
+      );
+    }
+
+    resAnim = tl;
+  };
+
+  let resManualLock = false;
+  let resLockY = 0;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (resManualLock && Math.abs(window.scrollY - resLockY) > 64) {
+        resManualLock = false;
+      }
+    },
+    { passive: true }
+  );
+
+  resBtns.forEach((btn, idx) => {
+    btn.addEventListener("click", () => {
+      resManualLock = true;
+      resLockY = window.scrollY;
+      showResSlide(idx, idx >= activeRes ? 1 : -1, false);
+    });
+  });
+
   // Fallback & reduced-motion completion state
   if (reduceMotion || !window.gsap || !window.ScrollTrigger) {
     if (svgWrap) svgWrap.style.opacity = "0";
@@ -595,6 +705,27 @@ async function boot() {
         scrollTrigger: { trigger: "#seam-curtain", start: "top 92%", end: "bottom 35%", scrub: true },
       }
     );
+  }
+
+  /* ------------------------------------------------------------
+     ACT 4A: RESIDENCIAL — 8-ENVIRONMENT SCROLL DISSOLVE & WIPE
+     ------------------------------------------------------------ */
+  if (resSection && resSlides.length && isDesktop && !reduceMotion) {
+    ScrollTrigger.create({
+      trigger: resSection,
+      start: "top top",
+      end: () => `+=${resSlides.length * 46}%`,
+      pin: "#res-pin",
+      anticipatePin: 1,
+      scrub: true,
+      onUpdate: (self) => {
+        if (resManualLock) return;
+        const idx = Math.min(resSlides.length - 1, Math.floor(self.progress * resSlides.length));
+        if (idx !== activeRes) {
+          showResSlide(idx, idx > activeRes ? 1 : -1, false);
+        }
+      },
+    });
   }
 
   /* ------------------------------------------------------------

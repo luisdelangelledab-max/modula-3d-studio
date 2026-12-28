@@ -317,44 +317,134 @@
              ============================================================ -->
         <section class="oferta" id="oferta" data-theme="light">
 
-          <!-- Chapter 4A: Residencial -->
-          <article class="acto acto-residencial">
-            <div class="acto-res-grid">
-              <div class="acto-res-copy">
-                <div class="section-mark">
-                  <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-                  <span>RESIDENCIAL</span>
-                </div>
-                <h2 data-split-lines>Cocinas, clósets y puertas que entran a la primera.</h2>
-                <p>Especialidad núcleo: cocinas, clósets, vestidores, centros de TV, puertas principales y plegables, muebles de baño, organizadores y piezas especiales CNC router o láser.</p>
-                <ul class="tipo-list">
-                  <li>Cocinas</li>
-                  <li>Clósets</li>
-                  <li>Vestidores</li>
-                  <li>Centros de TV</li>
-                  <li>Puertas</li>
-                  <li>Baños</li>
-                  <li>Organizadores</li>
-                  <li>Piezas CNC</li>
-                </ul>
-              </div>
+          <!-- Chapter 4A: Residencial (Pinned 8-Environment Scroll Gallery) -->
+          <article class="acto acto-residencial" id="oferta-residencial">
+            <div class="acto-res-pin" id="res-pin">
+              <div class="acto-res-grid">
+                <div class="acto-res-copy">
+                  <div class="section-mark">
+                    <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+                    <span>RESIDENCIAL</span>
+                  </div>
+                  <h2 data-split-lines>Cocinas, clósets y puertas que entran a la primera.</h2>
+                  <p>Especialidad núcleo: cocinas, clósets, vestidores, centros de TV, puertas principales y plegables, muebles de baño, organizadores y piezas especiales CNC router o láser.</p>
 
-              <figure class="acto-media media-reveal" data-image-reveal>
-                <div class="media-frame">
-                  <img
-                    src="assets/oferta-residencial.jpg"
-                    alt="Render arquitectónico de cocina residencial a medida en roble blanco, nogal americano y travertino"
-                    width="1408"
-                    height="768"
-                    loading="lazy"
-                    data-parallax-image
-                  >
+                  <div class="res-counter-bar" aria-live="polite">
+                    <span class="res-counter-num" id="res-counter-num">01 / 08</span>
+                    <span class="res-counter-rail" aria-hidden="true"><i id="res-counter-fill"></i></span>
+                    <span class="res-counter-name" id="res-counter-name">Cocinas</span>
+                  </div>
+
+                  <ul class="tipo-list" id="res-tabs" role="tablist" aria-label="Ambientes residenciales Modula">
+                    <li><button type="button" class="tipo-btn is-active" data-res-index="0" role="tab" aria-selected="true">Cocinas</button></li>
+                    <li><button type="button" class="tipo-btn" data-res-index="1" role="tab" aria-selected="false">Clósets</button></li>
+                    <li><button type="button" class="tipo-btn" data-res-index="2" role="tab" aria-selected="false">Vestidores</button></li>
+                    <li><button type="button" class="tipo-btn" data-res-index="3" role="tab" aria-selected="false">Centros de TV</button></li>
+                    <li><button type="button" class="tipo-btn" data-res-index="4" role="tab" aria-selected="false">Puertas</button></li>
+                    <li><button type="button" class="tipo-btn" data-res-index="5" role="tab" aria-selected="false">Baños</button></li>
+                    <li><button type="button" class="tipo-btn" data-res-index="6" role="tab" aria-selected="false">Organizadores</button></li>
+                    <li><button type="button" class="tipo-btn" data-res-index="7" role="tab" aria-selected="false">Piezas CNC</button></li>
+                  </ul>
                 </div>
-                <figcaption class="media-cap">
-                  <span class="seal">RENDER</span>
-                  <span>Estudio de cocina y muros modulares en roble, nogal y travertino.</span>
-                </figcaption>
-              </figure>
+
+                <figure class="acto-media res-gallery-wrap">
+                  <div class="res-stage" id="res-stage" data-cursor="EXPLORAR">
+                    <!-- 01: Cocinas -->
+                    <div class="res-slide is-active" data-slide="0" data-label="Cocinas" data-seal="RENDER" data-cap="Estudio de cocina y muros modulares en roble, nogal y travertino.">
+                      <img src="assets/oferta-residencial.jpg" alt="Render arquitectónico de cocina residencial a medida en roble blanco, nogal americano y travertino" width="1408" height="768" loading="lazy">
+                    </div>
+
+                    <!-- 02: Clósets -->
+                    <div class="res-slide is-placeholder" data-slide="1" data-label="Clósets" data-seal="CONCEPTO" data-cap="Clóset de piso a techo en roble blanco, nicho de nogal y entrecalles de 2 mm.">
+                      <img data-ready-src="assets/res-closets.jpg" alt="Render arquitectónico de clóset residencial a medida de piso a techo" width="1408" height="768" loading="lazy">
+                      <div class="res-blueprint-plate" aria-hidden="true">
+                        <svg viewBox="0 0 640 400" fill="none">
+                          <rect x="80" y="36" width="480" height="328" stroke="#c8a87c" stroke-width="1.4"/>
+                          <line x1="210" y1="36" x2="210" y2="364" stroke="#c8a87c" stroke-width="1.2"/>
+                          <line x1="430" y1="36" x2="430" y2="364" stroke="#c8a87c" stroke-width="1.2"/>
+                          <line x1="210" y1="120" x2="430" y2="120" stroke="#e3c9a6" stroke-width="1"/>
+                          <line x1="210" y1="190" x2="430" y2="190" stroke="#e3c9a6" stroke-width="1"/>
+                          <line x1="210" y1="260" x2="430" y2="260" stroke="#e3c9a6" stroke-width="1"/>
+                          <line x1="210" y1="312" x2="430" y2="312" stroke="#e3c9a6" stroke-width="1"/>
+                        </svg>
+                        <span>AMBIENTE 02 · CLÓSETS</span>
+                        <small>Render Gemini pendiente · assets/res-closets.jpg</small>
+                      </div>
+                    </div>
+
+                    <!-- 03: Vestidores -->
+                    <div class="res-slide" data-slide="2" data-label="Vestidores" data-seal="RENDER" data-cap="Vestidor a medida con torres de roble, nicho iluminado de nogal e isla central.">
+                      <img src="assets/split-render-final.jpg" data-ready-src="assets/res-vestidores.jpg" alt="Render arquitectónico de vestidor a medida en roble blanco y nogal americano" width="1408" height="768" loading="lazy">
+                    </div>
+
+                    <!-- 04: Centros de TV -->
+                    <div class="res-slide is-placeholder" data-slide="3" data-label="Centros de TV" data-seal="CONCEPTO" data-cap="Muro multimedia con credenza flotante en nogal, travertino y respaldo grafito.">
+                      <img data-ready-src="assets/res-centros-tv.jpg" alt="Render arquitectónico de centro de TV residencial a medida" width="1408" height="768" loading="lazy">
+                      <div class="res-blueprint-plate" aria-hidden="true">
+                        <svg viewBox="0 0 640 400" fill="none">
+                          <rect x="64" y="44" width="110" height="312" stroke="#c8a87c" stroke-width="1.2"/>
+                          <rect x="466" y="44" width="110" height="312" stroke="#c8a87c" stroke-width="1.2"/>
+                          <rect x="192" y="76" width="256" height="148" stroke="#e3c9a6" stroke-width="1.5"/>
+                          <rect x="184" y="268" width="272" height="62" stroke="#c8a87c" stroke-width="1.4"/>
+                          <line x1="274" y1="268" x2="274" y2="330" stroke="#c8a87c" stroke-width="1"/>
+                          <line x1="366" y1="268" x2="366" y2="330" stroke="#c8a87c" stroke-width="1"/>
+                        </svg>
+                        <span>AMBIENTE 04 · CENTROS DE TV</span>
+                        <small>Render Gemini pendiente · assets/res-centros-tv.jpg</small>
+                      </div>
+                    </div>
+
+                    <!-- 05: Puertas -->
+                    <div class="res-slide is-placeholder" data-slide="4" data-label="Puertas" data-seal="CONCEPTO" data-cap="Puerta principal pivotante y puertas plegables de piso a techo con riel oculto.">
+                      <img data-ready-src="assets/res-puertas.jpg" alt="Render arquitectónico de puerta pivotante principal y puertas plegables a medida" width="1408" height="768" loading="lazy">
+                      <div class="res-blueprint-plate" aria-hidden="true">
+                        <svg viewBox="0 0 640 400" fill="none">
+                          <rect x="290" y="34" width="180" height="332" stroke="#c8a87c" stroke-width="1.5"/>
+                          <line x1="316" y1="92" x2="316" y2="276" stroke="#e3c9a6" stroke-width="2.2"/>
+                          <rect x="120" y="34" width="76" height="332" stroke="#c8a87c" stroke-width="1.1"/>
+                          <rect x="200" y="34" width="76" height="332" stroke="#c8a87c" stroke-width="1.1"/>
+                        </svg>
+                        <span>AMBIENTE 05 · PUERTAS</span>
+                        <small>Render Gemini pendiente · assets/res-puertas.jpg</small>
+                      </div>
+                    </div>
+
+                    <!-- 06: Baños -->
+                    <div class="res-slide is-placeholder" data-slide="5" data-label="Baños" data-seal="CONCEPTO" data-cap="Mueble de baño flotante en nogal ranurado, cubierta de travertino y herraje champán.">
+                      <img data-ready-src="assets/res-banos.jpg" alt="Render arquitectónico de mueble de baño a medida en nogal y travertino" width="1408" height="768" loading="lazy">
+                      <div class="res-blueprint-plate" aria-hidden="true">
+                        <svg viewBox="0 0 640 400" fill="none">
+                          <rect x="132" y="44" width="376" height="148" stroke="#e3c9a6" stroke-width="1.2"/>
+                          <rect x="116" y="214" width="408" height="24" stroke="#c8a87c" stroke-width="1.5"/>
+                          <rect x="124" y="238" width="392" height="92" stroke="#c8a87c" stroke-width="1.3"/>
+                          <line x1="254" y1="238" x2="254" y2="330" stroke="#c8a87c" stroke-width="1"/>
+                          <line x1="386" y1="238" x2="386" y2="330" stroke="#c8a87c" stroke-width="1"/>
+                        </svg>
+                        <span>AMBIENTE 06 · BAÑOS</span>
+                        <small>Render Gemini pendiente · assets/res-banos.jpg</small>
+                      </div>
+                    </div>
+
+                    <!-- 07: Organizadores -->
+                    <div class="res-slide" data-slide="6" data-label="Organizadores" data-seal="CONCEPTO" data-cap="Cajones a medida con divisores CNC en nogal, roble y fieltro grafito mate.">
+                      <img src="assets/macro-corredera.jpg" data-ready-src="assets/res-organizadores.jpg" alt="Detalle arquitectónico de cajón organizador a medida en nogal americano" width="1408" height="768" loading="lazy">
+                    </div>
+
+                    <!-- 08: Piezas CNC -->
+                    <div class="res-slide" data-slide="7" data-label="Piezas CNC" data-seal="PROCESO CNC" data-cap="Celosías paramétricas, paneles acústicos y piezas especiales en CNC router y láser.">
+                      <img src="assets/cnc-taller.jpg" data-ready-src="assets/res-piezas-cnc.jpg" alt="Pieza especial fabricada con fresado CNC router en madera natural" width="1408" height="768" loading="lazy">
+                    </div>
+
+                    <!-- Architectural champagne wipe beam synced to slide transitions -->
+                    <span class="res-wipe-beam" id="res-wipe-beam" aria-hidden="true"></span>
+                  </div>
+
+                  <figcaption class="media-cap" id="res-caption">
+                    <span class="seal" id="res-cap-seal">RENDER</span>
+                    <span id="res-cap-text">Estudio de cocina y muros modulares en roble, nogal y travertino.</span>
+                  </figcaption>
+                </figure>
+              </div>
             </div>
           </article>
 
