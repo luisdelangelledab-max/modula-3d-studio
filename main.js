@@ -283,9 +283,39 @@ function initBriefComposer() {
 /* ============================================================
    7. MASTER GSAP + SCROLLSMOOTHER + 3D + SEAM CHOREOGRAPHY
    ============================================================ */
+function initFilm() {
+  const video = document.getElementById("film-corredera");
+  if (!video) return;
+  video.muted = true;
+  if (reduceMotion) {
+    video.removeAttribute("autoplay");
+    video.pause();
+    return;
+  }
+  const play = () => {
+    const attempt = video.play();
+    if (attempt && typeof attempt.catch === "function") attempt.catch(() => {});
+  };
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) play();
+          else video.pause();
+        });
+      },
+      { threshold: 0.45 }
+    );
+    observer.observe(video);
+  } else {
+    play();
+  }
+}
+
 async function boot() {
   initCursorAndMagnetic();
   initBriefComposer();
+  initFilm();
   const compareApi = initCompareSlider();
 
   // Initialize 3D stages lazily (posters remain immediate for LCP)
