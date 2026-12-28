@@ -1,36 +1,62 @@
+import { initHero3D } from "./js/hero-3d.js";
+import { initPlano3D } from "./js/plano-3d.js";
+import { initShavingsSeam, initContourSeam } from "./js/seams.js";
+
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
 if (reduceMotion) document.documentElement.classList.add("reduce");
 
+/* ============================================================
+   1. MITRE-JOINT MONOGRAM LOADER
+   ============================================================ */
 const loader = document.getElementById("loader");
 const skipLoader = document.getElementById("skip-loader");
-const navToggle = document.getElementById("nav-toggle");
-const nav = document.getElementById("nav");
 
-function closeLoader() {
+function closeLoader(instant = false) {
   if (!loader || loader.classList.contains("is-done")) return;
   loader.classList.add("is-done");
-  window.setTimeout(() => {
+
+  if (instant || reduceMotion || !window.gsap) {
     loader.hidden = true;
-  }, reduceMotion ? 0 : 480);
+    loader.style.display = "none";
+    return;
+  }
+
+  gsap.to(loader, {
+    clipPath: "polygon(0 0, 100% 0, 100% 0%, 50% 0%, 0 0%)",
+    duration: 0.65,
+    ease: "power4.inOut",
+    onComplete: () => {
+      loader.hidden = true;
+      loader.style.display = "none";
+    },
+  });
 }
 
-if (reduceMotion) {
-  closeLoader();
-} else if (window.gsap) {
+if (reduceMotion || !window.gsap) {
+  closeLoader(true);
+} else {
   const boards = loader.querySelectorAll(".board");
   const logo = loader.querySelector(".loader-logo");
-  gsap.set(boards, { opacity: 0, y: 24 });
+  const barFill = document.getElementById("loader-bar-fill");
+
+  gsap.set(boards, { opacity: 0, y: 20, scale: 0.94 });
   gsap
-    .timeline({ onComplete: closeLoader })
-    .to(boards, { opacity: 1, y: 0, duration: 0.35, stagger: 0.08, ease: "power2.out" })
-    .to(boards, { opacity: 0, duration: 0.25 }, "+=0.12")
-    .to(logo, { opacity: 1, duration: 0.35 }, "-=0.1")
-    .to({}, { duration: 0.35 });
-} else {
-  closeLoader();
+    .timeline({ onComplete: () => closeLoader(false) })
+    .to(barFill, { scaleX: 1, duration: 0.95, ease: "power2.inOut" }, 0)
+    .to(boards, { opacity: 1, y: 0, scale: 1, duration: 0.32, stagger: 0.06, ease: "power3.out" }, 0.05)
+    .to(boards, { opacity: 0, scale: 0.98, duration: 0.22, ease: "power2.in" }, 0.56)
+    .to(logo, { opacity: 1, duration: 0.3, ease: "power3.out" }, 0.62)
+    .to({}, { duration: 0.18 });
 }
 
-skipLoader?.addEventListener("click", closeLoader);
+skipLoader?.addEventListener("click", () => closeLoader(true));
+
+/* ============================================================
+   2. MOBILE NAV DRAWER
+   ============================================================ */
+const navToggle = document.getElementById("nav-toggle");
+const nav = document.getElementById("nav");
 
 navToggle?.addEventListener("click", () => {
   const open = nav.classList.toggle("is-open");
@@ -44,202 +70,752 @@ nav?.querySelectorAll("a").forEach((link) => {
   });
 });
 
-function initMotion() {
-  if (!window.gsap || !window.ScrollTrigger) return;
-  gsap.registerPlugin(ScrollTrigger);
+/* ============================================================
+   3. ARCHITECTURAL PRECISION CURSOR & MAGNETIC CTAs
+   ============================================================ */
+function initCursorAndMagnetic() {
+  if (reduceMotion || isCoarsePointer || !window.gsap) return;
 
-  if (reduceMotion) {
-    document.querySelectorAll(".draw-lines rect, .draw-lines line").forEach((el) => {
-      el.style.strokeDashoffset = "0";
+  const reticle = document.getElementById("cursor-reticle");
+  const tag = document.getElementById("cursor-tag");
+  if (reticle && tag) {
+    const xTo = gsap.quickTo(reticle, "x", { duration: 0.24, ease: "power3.out" });
+    const yTo = gsap.quickTo(reticle, "y", { duration: 0.24, ease: "power3.out" });
+
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        reticle.classList.add("is-visible");
+        xTo(e.clientX);
+        yTo(e.clientY);
+      },
+      { passive: true }
+    );
+
+    document.addEventListener("pointerleave", () => {
+      reticle.classList.remove("is-visible");
     });
-    document.querySelector(".volume")?.style.setProperty("opacity", "1");
-    document.querySelectorAll(".etapas li").forEach((item) => item.classList.add("is-on"));
+
+    document.querySelectorAll("[data-cursor]").forEach((el) => {
+      el.addEventListener("pointerenter", () => {
+        const label = el.dataset.cursor || "";
+        tag.textContent = label;
+        reticle.classList.toggle("has-label", Boolean(label));
+      });
+      el.addEventListener("pointerleave", () => {
+        tag.textContent = "";
+        reticle.classList.remove("has-label");
+      });
+    });
+  }
+
+  document.querySelectorAll("[data-magnetic]").forEach((el) => {
+    const strength = Number(el.dataset.magnetic || 0.18);
+    const xTo = gsap.quickTo(el, "x", { duration: 0.4, ease: "power3.out" });
+    const yTo = gsap.quickTo(el, "y", { duration: 0.4, ease: "power3.out" });
+
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      xTo((e.clientX - r.left - r.width / 2) * strength);
+      yTo((e.clientY - r.top - r.height / 2) * strength);
+    });
+    el.addEventListener("pointerleave", () => {
+      xTo(0);
+      yTo(0);
+    });
+  });
+
+  // Subtle hero mouse parallax
+  document.querySelectorAll("[data-mouse-parallax]").forEach((section) => {
+    const layers = [...section.querySelectorAll("[data-mouse-depth]")].map((layer) => ({
+      depth: Number(layer.dataset.mouseDepth || 0.02),
+      xTo: gsap.quickTo(layer, "x", { duration: 0.9, ease: "power3.out" }),
+      yTo: gsap.quickTo(layer, "y", { duration: 0.9, ease: "power3.out" }),
+    }));
+    section.addEventListener(
+      "pointermove",
+      (e) => {
+        const r = section.getBoundingClientRect();
+        const dx = e.clientX - r.left - r.width / 2;
+        const dy = e.clientY - r.top - r.height / 2;
+        layers.forEach(({ depth, xTo, yTo }) => {
+          xTo(dx * depth);
+          yTo(dy * depth);
+        });
+      },
+      { passive: true }
+    );
+    section.addEventListener("pointerleave", () => {
+      layers.forEach(({ xTo, yTo }) => {
+        xTo(0);
+        yTo(0);
+      });
+    });
+  });
+}
+
+/* ============================================================
+   4. SEMANTIC WORD-SCRUB PREPARATION (scroll-scrubbed-word-reveal)
+   ============================================================ */
+function prepareWordScrub(container) {
+  if (!container || reduceMotion) return [];
+  const raw = container.textContent.trim();
+  container.setAttribute("aria-label", raw);
+
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.nodeValue && node.nodeValue.trim()) textNodes.push(node);
+  }
+
+  const words = [];
+  textNodes.forEach((tn) => {
+    const frag = document.createDocumentFragment();
+    tn.nodeValue.split(/(\s+)/).forEach((part) => {
+      if (!part.trim()) {
+        frag.appendChild(document.createTextNode(part));
+        return;
+      }
+      const span = document.createElement("span");
+      span.className = "scrub-word";
+      span.setAttribute("aria-hidden", "true");
+      span.style.setProperty("--word-progress", "0");
+      span.textContent = part;
+      frag.appendChild(span);
+      words.push(span);
+    });
+    tn.parentNode.replaceChild(frag, tn);
+  });
+
+  return words;
+}
+
+/* ============================================================
+   5. INTERACTIVE 1:1 CAD <-> RENDER COMPARISON SLIDER
+   ============================================================ */
+function initCompareSlider() {
+  const viewport = document.getElementById("compare-viewport");
+  const handle = document.getElementById("compare-handle");
+  if (!viewport || !handle) return null;
+
+  let pct = 50;
+  let userDragged = false;
+
+  const setSplit = (value) => {
+    pct = Math.max(5, Math.min(95, value));
+    viewport.style.setProperty("--split", `${pct}%`);
+    handle.setAttribute("aria-valuenow", String(Math.round(pct)));
+  };
+  setSplit(50);
+
+  let dragging = false;
+  const updateFromClientX = (clientX) => {
+    const rect = viewport.getBoundingClientRect();
+    const ratio = ((clientX - rect.left) / rect.width) * 100;
+    setSplit(ratio);
+  };
+
+  const start = (e) => {
+    dragging = true;
+    userDragged = true;
+    updateFromClientX(e.clientX);
+    viewport.setPointerCapture?.(e.pointerId);
+  };
+
+  viewport.addEventListener("pointerdown", start);
+  window.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    updateFromClientX(e.clientX);
+  });
+  window.addEventListener("pointerup", () => {
+    dragging = false;
+  });
+
+  handle.addEventListener("keydown", (e) => {
+    userDragged = true;
+    if (e.key === "ArrowLeft") setSplit(pct - 5);
+    if (e.key === "ArrowRight") setSplit(pct + 5);
+    if (e.key === "Home") setSplit(5);
+    if (e.key === "End") setSplit(95);
+  });
+
+  return {
+    setAutoSplit(v) {
+      if (!userDragged) setSplit(v);
+    },
+  };
+}
+
+/* ============================================================
+   6. INTERACTIVE WHATSAPP BRIEF COMPOSER
+   ============================================================ */
+function initBriefComposer() {
+  const tipoGroup = document.getElementById("brief-tipo");
+  const zonaGroup = document.getElementById("brief-zona");
+  const waLink = document.getElementById("brief-wa-link");
+  if (!tipoGroup || !zonaGroup || !waLink) return;
+
+  let tipo = "Cocina a medida";
+  let zona = "CDMX";
+
+  const updateHref = () => {
+    const msg = `Hola Modula 3D Studio, me interesa cotizar: ${tipo} en ${zona}. Les comparto medidas o fotos del espacio.`;
+    waLink.href = `https://wa.me/525525081651?text=${encodeURIComponent(msg)}`;
+  };
+
+  const bindGroup = (group, setter) => {
+    group.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        group.querySelectorAll(".chip").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        setter(btn.dataset.value || btn.textContent.trim());
+        updateHref();
+      });
+    });
+  };
+
+  bindGroup(tipoGroup, (v) => (tipo = v));
+  bindGroup(zonaGroup, (v) => (zona = v));
+  updateHref();
+}
+
+/* ============================================================
+   7. MASTER GSAP + SCROLLSMOOTHER + 3D + SEAM CHOREOGRAPHY
+   ============================================================ */
+async function boot() {
+  initCursorAndMagnetic();
+  initBriefComposer();
+  const compareApi = initCompareSlider();
+
+  // Initialize 3D stages lazily (posters remain immediate for LCP)
+  const hero3D = await initHero3D({
+    canvas: document.getElementById("hero-canvas"),
+    stage: document.getElementById("hero-stage"),
+    reduceMotion,
+  });
+
+  const plano3D = await initPlano3D({
+    canvas: document.getElementById("plano-canvas"),
+    calloutContainer: document.getElementById("plano-callouts"),
+    reduceMotion,
+  });
+
+  // Wire interactive phase pills on Del Plano al Mueble (work even in reduced-motion or mobile)
+  const phasePills = [...document.querySelectorAll("[data-plano-mode]")];
+  const phaseLabel = document.getElementById("plano-phase-label");
+  const svgWrap = document.getElementById("elevation-svg-wrap");
+  const phaseTexts = [
+    "Elevación as-built · líneas constructivas",
+    "Despiece 3D · paneles, holguras y herrajes",
+    "Mueble ensamblado · listo para aprobar y maquinar",
+  ];
+
+  const applyPlanoVisualState = (modeIndex) => {
+    phasePills.forEach((btn, i) => {
+      const active = i === modeIndex;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    if (phaseLabel) phaseLabel.textContent = phaseTexts[modeIndex] || phaseTexts[0];
+  };
+
+  let manualPlanoLock = false;
+  let lockScrollY = 0;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (manualPlanoLock && Math.abs(window.scrollY - lockScrollY) > 48) {
+        manualPlanoLock = false;
+      }
+    },
+    { passive: true }
+  );
+
+  phasePills.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = Number(btn.dataset.planoMode || 0);
+      manualPlanoLock = true;
+      lockScrollY = window.scrollY;
+      applyPlanoVisualState(mode);
+      if (mode === 0) {
+        if (svgWrap) svgWrap.style.opacity = "1";
+        plano3D?.setProgress(0.05);
+      } else if (mode === 1) {
+        if (svgWrap) svgWrap.style.opacity = "0";
+        plano3D?.setProgress(0.56);
+      } else {
+        if (svgWrap) svgWrap.style.opacity = "0";
+        plano3D?.setProgress(1.0);
+      }
+      plano3D?.resetOrbit();
+    });
+  });
+
+  // Fallback & reduced-motion completion state
+  if (reduceMotion || !window.gsap || !window.ScrollTrigger) {
+    if (svgWrap) svgWrap.style.opacity = "0";
+    applyPlanoVisualState(2);
+    plano3D?.setProgress(1);
+    document.querySelectorAll(".etapas li").forEach((li) => li.classList.add("is-on"));
     return;
   }
 
-  gsap.to(".plane-back", {
-    yPercent: 18,
-    ease: "none",
-    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
-  });
-  gsap.to(".plane-mid", {
-    yPercent: -12,
-    ease: "none",
-    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
-  });
-  gsap.to(".hero-logo", {
-    yPercent: 10,
-    rotate: -2,
-    ease: "none",
-    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+  // Register vendored GSAP plugins
+  const plugins = [ScrollTrigger];
+  if (window.ScrollSmoother) plugins.push(ScrollSmoother);
+  if (window.SplitText) plugins.push(SplitText);
+  if (window.DrawSVGPlugin) plugins.push(DrawSVGPlugin);
+  if (window.ScrollToPlugin) plugins.push(ScrollToPlugin);
+  gsap.registerPlugin(...plugins);
+
+  // Smooth scrolling via GSAP ScrollSmoother (desktop only, native touch scroll on mobile)
+  let smoother = null;
+  if (window.ScrollSmoother && !isCoarsePointer) {
+    smoother = ScrollSmoother.create({
+      wrapper: "#smooth-wrapper",
+      content: "#smooth-content",
+      smooth: 1.05,
+      effects: false,
+      normalizeScroll: false,
+    });
+  }
+
+  // Smooth anchor scrolling synced with ScrollSmoother
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener("click", (e) => {
+      const id = anchor.getAttribute("href");
+      if (!id || id === "#") return;
+      const target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      if (smoother) {
+        smoother.scrollTo(target, true, "top 76px");
+      } else if (window.ScrollToPlugin) {
+        gsap.to(window, { scrollTo: { y: target, offsetY: 76 }, duration: 0.9, ease: "power3.out" });
+      } else {
+        target.scrollIntoView({ behavior: "smooth" });
+      }
+    });
   });
 
-  const manifesto = document.querySelector(".manifesto-line");
-  if (manifesto) {
-    gsap.from(manifesto, {
-      y: 40,
-      opacity: 0.15,
+  // Header scroll-progress hairline + active nav link spy
+  const ruleFill = document.getElementById("scroll-rule-fill");
+  if (ruleFill) {
+    gsap.to(ruleFill, {
+      scaleX: 1,
       ease: "none",
-      scrollTrigger: { trigger: manifesto, start: "top 80%", end: "top 35%", scrub: true },
-    });
-  }
-
-  const lines = document.querySelectorAll(".draw-lines rect, .draw-lines line");
-  const volume = document.querySelector(".volume");
-  if (lines.length) {
-    const draw = gsap.timeline({
       scrollTrigger: {
-        trigger: ".plano",
+        trigger: "#contenido",
         start: "top top",
-        end: "+=140%",
-        pin: ".plano-pin",
-        scrub: 0.6,
+        end: "bottom bottom",
+        scrub: true,
       },
     });
-    draw.to(lines, { strokeDashoffset: 0, stagger: 0.08, ease: "none" });
-    if (volume) {
-      draw.to(".elevation svg", { opacity: 0.18, duration: 0.4 }, ">-0.1");
-      draw.to(volume, { opacity: 1, y: 0, duration: 0.5 }, "<");
-    }
   }
 
-  const stages = [...document.querySelectorAll(".etapas li")];
-  if (stages.length) {
+  const navLinks = [...document.querySelectorAll(".nav a[data-nav]")];
+  navLinks.forEach((link) => {
+    const target = document.getElementById(link.dataset.nav);
+    if (!target) return;
     ScrollTrigger.create({
-      trigger: ".cadena",
-      start: "top top",
-      end: "+=180%",
-      pin: ".cadena-pin",
+      trigger: target,
+      start: "top 45%",
+      end: "bottom 45%",
+      onToggle: (self) => {
+        if (self.isActive) {
+          navLinks.forEach((l) => l.classList.toggle("is-active", l === link));
+        }
+      },
+    });
+  });
+
+  /* ------------------------------------------------------------
+     ACT 1: HERO PARALLAX + 3D MONOGRAM SIGNATURE EXPLODE
+     ------------------------------------------------------------ */
+  gsap.to(".hero-bg-photo", {
+    yPercent: 10,
+    scale: 1.06,
+    ease: "none",
+    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+  });
+
+  gsap.to(".plane-back", {
+    yPercent: 22,
+    ease: "none",
+    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+  });
+
+  gsap.to(".plane-mid", {
+    yPercent: -16,
+    ease: "none",
+    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+  });
+
+  ScrollTrigger.create({
+    trigger: ".hero",
+    start: "top top",
+    end: "bottom top",
+    scrub: true,
+    onUpdate: (self) => {
+      hero3D?.setExplode(self.progress);
+    },
+  });
+
+  /* ------------------------------------------------------------
+     SEAM 1: WOOD SHAVINGS CANVAS TRANSITION (Hero -> Manifiesto)
+     ------------------------------------------------------------ */
+  const shavingsSeam = initShavingsSeam(document.getElementById("seam-shavings-canvas"), { reduceMotion });
+  if (shavingsSeam) {
+    ScrollTrigger.create({
+      trigger: "#seam-shavings",
+      start: "top 95%",
+      end: "bottom 15%",
       scrub: true,
+      onUpdate: (self) => shavingsSeam.update(self.progress),
+    });
+  }
+
+  /* ------------------------------------------------------------
+     ACT 2: MANIFIESTO — SCROLL-SCRUBBED WORD REVEAL
+     ------------------------------------------------------------ */
+  const manifestoEl = document.getElementById("manifesto-line");
+  const scrubWords = prepareWordScrub(manifestoEl);
+  if (scrubWords.length) {
+    ScrollTrigger.create({
+      trigger: ".manifesto",
+      start: "top 78%",
+      end: "center 32%",
+      scrub: 0.4,
       onUpdate: (self) => {
-        const index = Math.min(stages.length - 1, Math.floor(self.progress * stages.length));
-        stages.forEach((item, i) => item.classList.toggle("is-on", i <= index));
+        const count = scrubWords.length;
+        const p = self.progress;
+        scrubWords.forEach((word, idx) => {
+          const local = Math.max(0, Math.min(1, p * (count + 1.4) - idx * 0.92));
+          word.style.setProperty("--word-progress", local.toFixed(3));
+        });
       },
     });
   }
 
-  const track = document.getElementById("cnc-track");
-  if (track && window.innerWidth > 900) {
-    const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 80);
-    if (distance() > 40) {
-      gsap.to(track, {
-        x: () => -distance(),
-        ease: "none",
+  /* ------------------------------------------------------------
+     SEAM 2: ARCHITECTURAL RULER LASER SWEEP (Manifiesto -> Plano)
+     ------------------------------------------------------------ */
+  const rulerSeam = document.getElementById("seam-ruler");
+  if (rulerSeam) {
+    ScrollTrigger.create({
+      trigger: rulerSeam,
+      start: "top 90%",
+      end: "bottom 25%",
+      scrub: true,
+      onUpdate: (self) => rulerSeam.style.setProperty("--seam-p", self.progress.toFixed(3)),
+    });
+  }
+
+  /* ------------------------------------------------------------
+     ACT 3: DEL PLANO AL MUEBLE — EMOTIONAL PEAK (SVG + 3D PBR)
+     ------------------------------------------------------------ */
+  const drawLines = document.querySelectorAll(".draw-lines rect, .draw-lines line");
+  const drawDims = document.querySelector(".draw-dims");
+  const isDesktop = window.innerWidth > 960;
+
+  if (drawLines.length) {
+    if (window.DrawSVGPlugin) {
+      gsap.set(drawLines, { drawSVG: "0%" });
+    }
+    if (drawDims) gsap.set(drawDims, { opacity: 0 });
+
+    if (isDesktop) {
+      const planoTl = gsap.timeline({
         scrollTrigger: {
-          trigger: ".cnc",
+          trigger: ".plano",
           start: "top top",
-          end: () => `+=${distance() + window.innerHeight * 0.4}`,
-          pin: ".cnc-pin",
-          scrub: 0.5,
-          invalidateOnRefresh: true,
+          end: "+=210%",
+          pin: ".plano-pin",
+          anticipatePin: 1,
+          scrub: 0.65,
+          onUpdate: (self) => {
+            if (manualPlanoLock) return;
+            const p = self.progress;
+            // Phase 0..0.34 = SVG elevation draws; Phase 0.34..1.0 = 3D PBR construction sequence
+            const p3d = Math.max(0, Math.min(1, (p - 0.3) / 0.68));
+            plano3D?.setProgress(p3d);
+
+            if (p < 0.34) applyPlanoVisualState(0);
+            else if (p < 0.78) applyPlanoVisualState(1);
+            else applyPlanoVisualState(2);
+          },
+        },
+      });
+
+      if (window.DrawSVGPlugin) {
+        planoTl.to(drawLines, { drawSVG: "100%", stagger: 0.03, duration: 0.32, ease: "none" }, 0);
+      }
+      if (drawDims) {
+        planoTl.to(drawDims, { opacity: 1, duration: 0.12, ease: "none" }, 0.16);
+      }
+      if (svgWrap) {
+        planoTl.to(svgWrap, { opacity: 0, duration: 0.16, ease: "power2.inOut" }, 0.3);
+      }
+      planoTl.to({}, { duration: 0.54 });
+    } else {
+      // Mobile: no heavy scroll pin; reveal blueprint cleanly & show 3D assembled on scroll
+      ScrollTrigger.create({
+        trigger: ".plano",
+        start: "top 70%",
+        once: true,
+        onEnter: () => {
+          if (window.DrawSVGPlugin) {
+            gsap.to(drawLines, { drawSVG: "100%", stagger: 0.025, duration: 0.7, ease: "power2.out" });
+          }
+          if (drawDims) gsap.to(drawDims, { opacity: 1, duration: 0.4, delay: 0.35 });
+          window.setTimeout(() => {
+            if (!manualPlanoLock && svgWrap) {
+              gsap.to(svgWrap, { opacity: 0, duration: 0.5 });
+              plano3D?.setProgress(1);
+              applyPlanoVisualState(2);
+            }
+          }, 1100);
         },
       });
     }
   }
-}
 
-async function initHero3D() {
-  const canvas = document.getElementById("hero-canvas");
-  const poster = document.getElementById("hero-logo");
-  if (!canvas || reduceMotion) return;
-
-  let THREE;
-  try {
-    THREE = await import("./vendor/three.module.js");
-  } catch (error) {
-    canvas.hidden = true;
-    return;
+  /* ------------------------------------------------------------
+     SEAM 3: DEPTH CURTAIN BAR (Del Plano -> Oferta)
+     ------------------------------------------------------------ */
+  const curtainBar = document.querySelector(".seam-curtain-bar");
+  if (curtainBar) {
+    gsap.fromTo(
+      curtainBar,
+      { scaleX: 0.15 },
+      {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: { trigger: "#seam-curtain", start: "top 92%", end: "bottom 35%", scrub: true },
+      }
+    );
   }
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 40);
-  camera.position.set(0, 0.2, 6.2);
-
-  const hemi = new THREE.HemisphereLight(0xf4efe8, 0x2b2d30, 1.1);
-  const key = new THREE.DirectionalLight(0xe3c9a6, 2.2);
-  key.position.set(-3.2, 4.2, 3.4);
-  const fill = new THREE.DirectionalLight(0xc8a87c, 0.55);
-  fill.position.set(3, 1.2, 2);
-  scene.add(hemi, key, fill);
-
-  const wood = new THREE.MeshStandardMaterial({
-    color: 0xc8a87c,
-    roughness: 0.42,
-    metalness: 0.28,
+  /* ------------------------------------------------------------
+     EDITORIAL LINE REVEALS (SplitText) & IMAGE CLIP REVEALS
+     ------------------------------------------------------------ */
+  document.fonts.ready.then(() => {
+    if (window.SplitText) {
+      document.querySelectorAll("[data-split-lines]").forEach((heading) => {
+        SplitText.create(heading, {
+          type: "lines",
+          mask: "lines",
+          autoSplit: true,
+          onSplit(self) {
+            return gsap.from(self.lines, {
+              yPercent: 90,
+              opacity: 0,
+              duration: 0.75,
+              stagger: 0.08,
+              ease: "power4.out",
+              scrollTrigger: { trigger: heading, start: "top 94%", once: true },
+            });
+          },
+        });
+      });
+    }
+    ScrollTrigger.refresh();
   });
-  const walnut = new THREE.MeshStandardMaterial({
-    color: 0x6b4a35,
-    roughness: 0.62,
-    metalness: 0.08,
+
+  // Chamfered architectural image clip-path reveal + inner image parallax
+  document.querySelectorAll("[data-image-reveal]").forEach((figure) => {
+    const frame = figure.querySelector(".media-frame, .macro-frame");
+    const img = figure.querySelector("img");
+    if (!frame || !img) return;
+
+    gsap.fromTo(
+      frame,
+      { clipPath: "inset(8% 0% 0% 0%)" },
+      {
+        clipPath: "inset(0% 0% 0% 0%)",
+        duration: 0.9,
+        ease: "power4.out",
+        scrollTrigger: { trigger: figure, start: "top 92%", once: true },
+      }
+    );
+
+    if (isDesktop) {
+      gsap.to(img, {
+        yPercent: 8,
+        ease: "none",
+        scrollTrigger: { trigger: figure, start: "top bottom", end: "bottom top", scrub: 1 },
+      });
+    }
   });
 
-  const group = new THREE.Group();
-  const boards = [
-    { w: 1.7, h: 0.18, d: 0.22, x: -0.72, y: 0.92, z: 0.1, r: -0.48, mat: wood },
-    { w: 1.7, h: 0.18, d: 0.22, x: 0.72, y: 0.92, z: 0.1, r: 0.48, mat: wood },
-    { w: 0.7, h: 0.7, d: 0.18, x: -1.15, y: 0.05, z: 0, r: 0, mat: walnut },
-    { w: 0.7, h: 0.7, d: 0.18, x: 1.15, y: 0.05, z: 0, r: 0, mat: walnut },
-    { w: 1.9, h: 0.2, d: 0.22, x: 0, y: -0.15, z: 0.16, r: 0, mat: wood },
-    { w: 2.2, h: 0.22, d: 0.24, x: 0, y: -0.95, z: 0.08, r: 0, mat: wood },
+  /* ------------------------------------------------------------
+     SEAM 4: CONTOUR / SAW-KERF SEAM CANVAS (Oferta -> Cadena)
+     ------------------------------------------------------------ */
+  const contourSeam = initContourSeam(document.getElementById("seam-contour-canvas"), { reduceMotion });
+  if (contourSeam) {
+    ScrollTrigger.create({
+      trigger: "#seam-contour",
+      start: "top 95%",
+      end: "bottom 15%",
+      scrub: true,
+      onUpdate: (self) => contourSeam.update(self.progress),
+    });
+  }
+
+  /* ------------------------------------------------------------
+     ACT 5: CADENA DIGITAL — 7 STAGES PINNED TIMELINE + LIVE HUD
+     ------------------------------------------------------------ */
+  const stages = [...document.querySelectorAll("#etapas li")];
+  const stepNum = document.getElementById("cadena-step-num");
+  const stepTag = document.getElementById("cadena-step-tag");
+  const progressFill = document.getElementById("cadena-progress-fill");
+  const diagramHighlight = document.getElementById("diagram-highlight");
+  const diagramScan = document.getElementById("diagram-scan");
+
+  const diagramRects = [
+    { x: 18, y: 22, w: 86, h: 96, scan: 36 },
+    { x: 116, y: 22, w: 88, h: 96, scan: 112 },
+    { x: 216, y: 22, w: 86, h: 96, scan: 164 },
+    { x: 18, y: 22, w: 186, h: 52, scan: 204 },
+    { x: 18, y: 58, w: 284, h: 60, scan: 244 },
+    { x: 116, y: 22, w: 186, h: 96, scan: 278 },
+    { x: 18, y: 22, w: 284, h: 96, scan: 304 },
   ];
 
-  const meshes = boards.map((board) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(board.w, board.h, board.d), board.mat);
-    mesh.position.set(board.x, board.y, board.z);
-    mesh.rotation.z = board.r;
-    mesh.userData.home = { x: board.x, y: board.y, z: board.z, r: board.r };
-    group.add(mesh);
-    return mesh;
-  });
-  scene.add(group);
+  const setActiveStage = (idx) => {
+    stages.forEach((li, i) => {
+      li.classList.toggle("is-on", i <= idx);
+      li.classList.toggle("is-current", i === idx);
+    });
+    const current = stages[idx];
+    if (stepNum) stepNum.textContent = `${String(idx + 1).padStart(2, "0")} / 07`;
+    if (stepTag && current) stepTag.textContent = current.dataset.tag || "";
+    if (progressFill) progressFill.style.transform = `scaleX(${((idx + 1) / stages.length).toFixed(3)})`;
 
-  const pointer = { x: 0, y: 0 };
-  window.addEventListener("pointermove", (event) => {
-    pointer.x = (event.clientX / window.innerWidth - 0.5) * 0.35;
-    pointer.y = (event.clientY / window.innerHeight - 0.5) * 0.2;
+    const r = diagramRects[idx] || diagramRects[0];
+    if (diagramHighlight) {
+      gsap.to(diagramHighlight, {
+        attr: { x: r.x, y: r.y, width: r.w, height: r.h },
+        duration: 0.4,
+        ease: "power3.out",
+        overwrite: "auto",
+      });
+    }
+    if (diagramScan) {
+      gsap.to(diagramScan, {
+        attr: { x1: r.scan, x2: r.scan },
+        duration: 0.4,
+        ease: "power3.out",
+        overwrite: "auto",
+      });
+    }
+  };
+
+  stages.forEach((li, idx) => {
+    li.addEventListener("click", () => setActiveStage(idx));
   });
 
-  function resize() {
-    const width = canvas.clientWidth || 1;
-    const height = canvas.clientHeight || 1;
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+  if (stages.length && isDesktop) {
+    ScrollTrigger.create({
+      trigger: ".cadena",
+      start: "top top",
+      end: "+=190%",
+      pin: ".cadena-pin",
+      anticipatePin: 1,
+      scrub: true,
+      onUpdate: (self) => {
+        const idx = Math.min(stages.length - 1, Math.floor(self.progress * stages.length));
+        setActiveStage(idx);
+      },
+    });
+  } else {
+    stages.forEach((li) => li.classList.add("is-on"));
   }
 
-  resize();
-  window.addEventListener("resize", resize);
-
-  let visible = true;
-  const observer = new IntersectionObserver((entries) => {
-    visible = entries[0]?.isIntersecting ?? true;
-  });
-  observer.observe(canvas);
-
-  const timer = new THREE.Timer();
-  timer.connect(document);
-
-  renderer.setAnimationLoop(() => {
-    if (!visible) return;
-    timer.update();
-    const t = timer.getElapsed();
-    group.rotation.y = pointer.x + Math.sin(t * 0.25) * 0.08;
-    group.rotation.x = -pointer.y;
-    meshes.forEach((mesh, index) => {
-      const home = mesh.userData.home;
-      const wave = Math.sin(t * 0.7 + index) * 0.03;
-      mesh.position.z = home.z + wave;
+  /* ------------------------------------------------------------
+     SEAM 5: DUAL-SHUTTER SPLIT APERTURE (Cadena -> Realidad)
+     ------------------------------------------------------------ */
+  const splitSeam = document.getElementById("seam-split");
+  if (splitSeam) {
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: splitSeam, start: "top 88%", end: "bottom 25%", scrub: 0.5 },
     });
-    renderer.render(scene, camera);
+    tl.to(".seam-shutter-l", { xPercent: -100, ease: "none" }, 0)
+      .to(".seam-shutter-r", { xPercent: 100, ease: "none" }, 0);
+  }
+
+  /* ------------------------------------------------------------
+     ACT 6: SUBTLE SCROLL SWEEP ON CAD <-> RENDER SLIDER
+     ------------------------------------------------------------ */
+  if (compareApi) {
+    ScrollTrigger.create({
+      trigger: "#compare-stage",
+      start: "top 80%",
+      end: "bottom 35%",
+      scrub: 0.6,
+      onUpdate: (self) => {
+        // Gentle architectural X-ray sweep from 66% -> 34% -> 50% unless user drags manually
+        const p = self.progress;
+        const val = 50 + Math.sin(p * Math.PI * 2) * 18;
+        compareApi.setAutoSplit(val);
+      },
+    });
+  }
+
+  /* ------------------------------------------------------------
+     SEAM 7: CNC SPINDLE GROOVE SWEEP (Material -> CNC)
+     ------------------------------------------------------------ */
+  const cncSeam = document.getElementById("seam-cnc");
+  if (cncSeam) {
+    ScrollTrigger.create({
+      trigger: cncSeam,
+      start: "top 90%",
+      end: "bottom 25%",
+      scrub: true,
+      onUpdate: (self) => cncSeam.style.setProperty("--seam-p", self.progress.toFixed(3)),
+    });
+  }
+
+  /* ------------------------------------------------------------
+     ACT 8: PROCESO CNC — PINNED HORIZONTAL WORKSHOP TRACK
+     ------------------------------------------------------------ */
+  const cncTrack = document.getElementById("cnc-track");
+  const cncMeter = document.getElementById("cnc-meter-fill");
+  if (cncTrack && isDesktop) {
+    const getDistance = () => Math.max(0, cncTrack.scrollWidth - window.innerWidth + 140);
+    if (getDistance() > 40) {
+      gsap.to(cncTrack, {
+        x: () => -getDistance(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".cnc",
+          start: "top top",
+          end: () => `+=${getDistance() + window.innerHeight * 0.45}`,
+          pin: ".cnc-pin",
+          anticipatePin: 1,
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (cncMeter) cncMeter.style.transform = `scaleX(${Math.max(0.15, self.progress).toFixed(3)})`;
+          },
+        },
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------
+     ACT 10: CIERRE MONUMENTAL SCALE-IN
+     ------------------------------------------------------------ */
+  gsap.from(".cierre-logo", {
+    scale: 0.94,
+    opacity: 0,
+    duration: 0.9,
+    ease: "power3.out",
+    scrollTrigger: { trigger: ".cierre", start: "top 78%", once: true },
   });
 
-  if (poster) poster.style.opacity = "0.92";
+  window.addEventListener("load", () => ScrollTrigger.refresh());
 }
 
-initMotion();
-initHero3D();
+boot();

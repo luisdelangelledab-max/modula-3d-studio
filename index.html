@@ -3,34 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Modula 3D Studio — del modelo aprobado al mueble instalado</title>
+  <title>Modula 3D Studio — Del modelo aprobado al mueble instalado</title>
   <meta name="description" content="Diseño 3D, ingeniería digital y mobiliario a medida en CDMX y Estado de México. El render es el mismo modelo que corta, etiqueta y maquina.">
   <meta property="og:title" content="Modula 3D Studio">
-  <meta property="og:description" content="Del modelo aprobado al mueble instalado.">
+  <meta property="og:description" content="Diseño 3D, ingeniería digital y mobiliario a medida: del modelo aprobado directo a corte, etiquetado y maquinado.">
   <meta property="og:image" content="assets/logo-modula-3d-studio.jpg">
+  <meta name="theme-color" content="#2b2d30">
   <link rel="icon" href="assets/logo-modula-3d-studio.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
 
+  <!-- Custom architectural precision cursor (desktop fine pointer only) -->
+  <div class="cursor-reticle" id="cursor-reticle" aria-hidden="true">
+    <span class="cursor-fillet"></span>
+    <span class="cursor-tag" id="cursor-tag"></span>
+  </div>
+
+  <!-- Mitre-joint monogram loader -->
   <div class="loader" id="loader" role="dialog" aria-label="Cargando Modula 3D Studio">
-    <div class="loader-stage" aria-hidden="true">
-      <span class="board board-a"></span>
-      <span class="board board-b"></span>
-      <span class="board board-c"></span>
-      <span class="board board-d"></span>
-      <img class="loader-logo" src="assets/logo-modula-3d-studio.jpg" alt="" width="220" height="220">
+    <div class="loader-inner">
+      <div class="loader-stage" aria-hidden="true">
+        <span class="loader-hairline hl-top"></span>
+        <span class="loader-hairline hl-bottom"></span>
+        <span class="board board-a"></span>
+        <span class="board board-b"></span>
+        <span class="board board-c"></span>
+        <span class="board board-d"></span>
+        <img class="loader-logo" src="assets/logo-modula-3d-studio.jpg" alt="" width="240" height="240">
+      </div>
+      <div class="loader-meta">
+        <span class="loader-copy">MODULA 3D STUDIO</span>
+        <span class="loader-bar"><i id="loader-bar-fill"></i></span>
+      </div>
     </div>
-    <p class="loader-copy">MODULA 3D STUDIO</p>
     <button class="loader-skip" type="button" id="skip-loader">Saltar</button>
   </div>
 
-  <header class="site-header" id="top">
-    <a class="brand" href="#top" aria-label="Modula 3D Studio, inicio">
+  <!-- Persistent architectural header (outside ScrollSmoother) -->
+  <header class="site-header" id="site-header">
+    <a class="brand" href="#hero" aria-label="Modula 3D Studio, volver al inicio">
       <span class="mark" aria-hidden="true">
         <img src="assets/logo-modula-3d-studio.jpg" alt="">
       </span>
@@ -39,291 +55,867 @@
         <small>3D STUDIO</small>
       </span>
     </a>
-    <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav">Menú</button>
-    <nav class="nav" id="nav" aria-label="Secciones">
-      <a href="#manifiesto">Manifiesto</a>
-      <a href="#plano">Del plano</a>
-      <a href="#oferta">Oferta</a>
-      <a href="#cadena">Cadena</a>
-      <a href="#cotizar">Cotizar</a>
-      <a class="nav-cta" href="https://wa.me/525525081651">WhatsApp</a>
+
+    <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú de navegación">
+      <span class="nav-toggle-lines" aria-hidden="true"><i></i><i></i></span>
+      <span>Menú</span>
+    </button>
+
+    <nav class="nav" id="nav" aria-label="Secciones principales">
+      <a href="#manifiesto" data-nav="manifiesto">Manifiesto</a>
+      <a href="#plano" data-nav="plano">Del plano</a>
+      <a href="#oferta" data-nav="oferta">Oferta</a>
+      <a href="#cadena" data-nav="cadena">Cadena</a>
+      <a href="#realidad" data-nav="realidad">Modelo 3D</a>
+      <a href="#cotizar" data-nav="cotizar">Cotizar</a>
+      <a class="nav-cta" href="https://wa.me/525525081651" target="_blank" rel="noopener" data-magnetic="0.16" data-cursor="COTIZAR">
+        <span>WhatsApp</span>
+      </a>
     </nav>
+
+    <div class="scroll-rule" aria-hidden="true">
+      <span class="scroll-rule-fill" id="scroll-rule-fill"></span>
+    </div>
   </header>
 
-  <main id="contenido">
-    <section class="hero" id="hero">
-      <div class="hero-bg" aria-hidden="true">
-        <span class="plane plane-back"></span>
-        <span class="plane plane-mid"></span>
-        <span class="plane plane-front"></span>
-      </div>
-      <div class="hero-copy">
-        <p class="kicker">MODULA 3D STUDIO</p>
-        <h1>Del modelo aprobado al mueble instalado.</h1>
-        <p class="lede">Diseño 3D, ingeniería digital y mobiliario a medida. El render no decora: es el mismo modelo que corta, etiqueta y maquina.</p>
-        <div class="hero-actions">
-          <a class="btn btn-solid" href="https://wa.me/525525081651">Cotizar por WhatsApp</a>
-          <a class="btn btn-line" href="#cadena">Ver cómo se fabrica</a>
-        </div>
-        <p class="zone">CDMX y Estado de México · @modula_3d</p>
-      </div>
-      <div class="hero-stage">
-        <canvas id="hero-canvas" aria-hidden="true"></canvas>
-        <img class="hero-logo" id="hero-logo" src="assets/logo-modula-3d-studio.jpg" alt="Modula 3D Studio" width="520" height="520">
-        <p class="seal">CONCEPTO</p>
-      </div>
-    </section>
+  <div id="smooth-wrapper">
+    <div id="smooth-content">
+      <main id="contenido">
 
-    <section class="manifesto" id="manifiesto">
-      <div class="section-mark">
-        <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-        <span>MODULA 3D STUDIO</span>
-      </div>
-      <p class="manifesto-line" data-split>Un solo archivo 3D controla corte, canto y maquinado.</p>
-      <p class="manifesto-body">Diseño 3D, ingeniería digital y mobiliario a medida: del modelo aprobado directo a corte, etiquetado y maquinado, con el precio más justo y fidelidad total al render.</p>
-    </section>
-
-    <section class="plano" id="plano">
-      <div class="plano-pin">
-        <div class="section-mark">
-          <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-          <span>DEL PLANO AL MUEBLE</span>
-        </div>
-        <div class="plano-grid">
-          <div class="plano-copy">
-            <h2>La elevación se dibuja. Después se vuelve volumen.</h2>
-            <p>Primero se mide el espacio real. Después se modela la pieza con espesores, holguras y herrajes. El cliente aprueba un render fiel. El taller recibe piezas, no interpretaciones.</p>
-            <p class="seal seal-inline">CONCEPTO</p>
+        <!-- ============================================================
+             ACT 1: DIMENSIONAL HERO + PBR 3D MONOGRAM SIGNATURE MOVE
+             ============================================================ -->
+        <section class="hero" id="hero" data-theme="dark" data-mouse-parallax>
+          <div class="hero-backdrop" aria-hidden="true">
+            <img
+              class="hero-bg-photo"
+              src="assets/hero-atelier-bg.jpg"
+              alt=""
+              width="1600"
+              height="900"
+              fetchpriority="high"
+            >
+            <div class="hero-scrim"></div>
+            <div class="hero-draft-grid" data-mouse-depth="0.015"></div>
+            <span class="plane plane-back" data-mouse-depth="0.028"></span>
+            <span class="plane plane-mid" data-mouse-depth="-0.022"></span>
+            <span class="plane plane-front" data-mouse-depth="0.036"></span>
           </div>
-          <figure class="elevation" aria-label="Elevación conceptual de un clóset que pasa de línea a volumen">
-            <svg viewBox="0 0 420 520" role="img" aria-labelledby="elev-title">
-              <title id="elev-title">Elevación conceptual de clóset a medida</title>
-              <g class="draw-lines" fill="none" stroke="#2B2D30" stroke-width="1.6">
-                <rect x="48" y="36" width="324" height="448"/>
-                <line x1="156" y1="36" x2="156" y2="484"/>
-                <line x1="264" y1="36" x2="264" y2="484"/>
-                <line x1="48" y1="168" x2="372" y2="168"/>
-                <line x1="48" y1="300" x2="372" y2="300"/>
-                <line x1="48" y1="432" x2="372" y2="432"/>
-                <line x1="70" y1="250" x2="132" y2="250"/>
-                <line x1="178" y1="250" x2="240" y2="250"/>
-                <line x1="286" y1="250" x2="348" y2="250"/>
-              </g>
-              <g class="draw-dims" fill="#C8A87C" font-family="Poppins, sans-serif" font-size="14">
-                <text x="188" y="24">900 mm</text>
-                <text x="300" y="500">2400 mm</text>
-              </g>
-            </svg>
-            <div class="volume" aria-hidden="true">
-              <span class="vol vol-left"></span>
-              <span class="vol vol-mid"></span>
-              <span class="vol vol-right"></span>
-              <span class="vol vol-base"></span>
+
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <div class="hero-signature">
+                <span class="hero-fillet" aria-hidden="true"></span>
+                <span>MODULA 3D STUDIO</span>
+              </div>
+              <h1 class="hero-title" id="hero-title">Del modelo aprobado al mueble instalado.</h1>
+              <p class="lede">Diseño 3D, ingeniería digital y mobiliario a medida. El render no decora: es el mismo modelo que corta, etiqueta y maquina.</p>
+              <div class="hero-actions">
+                <a class="btn btn-solid" href="https://wa.me/525525081651" target="_blank" rel="noopener" data-magnetic="0.2" data-cursor="COTIZAR">
+                  <span>Cotizar por WhatsApp</span>
+                  <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="square"/>
+                  </svg>
+                </a>
+                <a class="btn btn-line" href="#cadena" data-magnetic="0.16" data-cursor="EXPLORAR">
+                  <span>Ver cómo se fabrica</span>
+                </a>
+              </div>
+              <p class="zone">CDMX y Estado de México · @modula_3d</p>
             </div>
-            <figcaption>Elevación de estudio. No es un proyecto entregado.</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
 
-    <section class="oferta" id="oferta">
-      <article class="acto acto-residencial">
-        <div class="section-mark">
-          <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-          <span>RESIDENCIAL</span>
-        </div>
-        <h2>Cocinas, clósets y puertas que entran a la primera.</h2>
-        <p>Especialidad núcleo: cocinas, clósets, vestidores, centros de TV, puertas principales y plegables, muebles de baño, organizadores y piezas especiales CNC router o láser.</p>
-        <ul class="tipo-list">
-          <li>Cocinas</li>
-          <li>Clósets</li>
-          <li>Vestidores</li>
-          <li>Centros de TV</li>
-          <li>Puertas</li>
-          <li>Baños</li>
-        </ul>
-      </article>
-
-      <article class="acto acto-retail">
-        <div class="acto-retail-copy">
-          <div class="section-mark light">
-            <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-            <span>RETAIL Y HOSTELERÍA</span>
+            <div class="hero-stage" id="hero-stage" data-cursor="3D">
+              <div class="hero-stage-frame" aria-hidden="true">
+                <span class="corner tl"></span>
+                <span class="corner tr"></span>
+                <span class="corner bl"></span>
+                <span class="corner br"></span>
+              </div>
+              <canvas id="hero-canvas" aria-hidden="true"></canvas>
+              <img
+                class="hero-logo"
+                id="hero-logo"
+                src="assets/logo-modula-3d-studio.jpg"
+                alt="Modula 3D Studio"
+                width="520"
+                height="520"
+                fetchpriority="high"
+              >
+              <div class="hero-stage-caption">
+                <span class="seal">CONCEPTO</span>
+                <span class="hero-stage-hint">Monograma modular · planos ensamblados</span>
+              </div>
+            </div>
           </div>
-          <h2>Barras, boutiques y cafés donde la ergonomía se decide en el modelo.</h2>
-          <p>Incursión selectiva: boutiques, cafeterías, pastelerías, restaurantes, barras de atención y hoteles boutique. El diseño, el uso diario y el presupuesto se cierran antes de cortar.</p>
-        </div>
-        <div class="acto-retail-panel" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-      </article>
+        </section>
 
-      <article class="acto acto-aliados">
-        <div class="section-mark">
-          <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-          <span>ALIADOS</span>
+        <!-- SEAM 1: Wood-Shavings & Mitre Horizon (Hero -> Manifiesto) -->
+        <div class="seam seam-shavings" id="seam-shavings" aria-hidden="true">
+          <canvas id="seam-shavings-canvas"></canvas>
+          <div class="seam-chevron-edge"></div>
         </div>
-        <div class="aliados-row">
-          <h2>Modelado y despiece para quien ya tiene el proyecto en la mesa.</h2>
-          <p>Ingeniería y visualización 3D para interioristas, arquitectos, marcas y talleres: modelado, despiece, optimización y documentación manufacturable. El aliado recibe piezas listas para fabricar, no un boceto abierto.</p>
-        </div>
-      </article>
-    </section>
 
-    <section class="cadena" id="cadena">
-      <div class="cadena-pin">
-        <div class="section-mark light">
-          <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-          <span>CADENA DIGITAL</span>
-        </div>
-        <h2>Siete etapas. Un solo origen de verdad.</h2>
-        <ol class="etapas" id="etapas">
-          <li class="is-on">
-            <strong>Medimos el espacio.</strong>
-            <span>Levantamiento as-built: muros, claros, desplomes y vanos. El mueble entra a la primera.</span>
-          </li>
-          <li>
-            <strong>Modelamos la pieza.</strong>
-            <span>Modelado constructivo: piezas reales, espesores y holguras.</span>
-          </li>
-          <li>
-            <strong>El render dice la verdad.</strong>
-            <span>Visualización 3D fiel: cámara, juntas y escala. Cero sorpresa entre render e instalado.</span>
-          </li>
-          <li>
-            <strong>El despiece pone el precio.</strong>
-            <span>Lista de materiales y análisis económico. No se cotiza por metro lineal a ojo.</span>
-          </li>
-          <li>
-            <strong>El corte aprovecha el tablero.</strong>
-            <span>Optimización de corte 2D: menos merma, veta y kerf respetados.</span>
-          </li>
-          <li>
-            <strong>La etiqueta no se pierde.</strong>
-            <span>Planos, corte, etiquetas por pieza y maquinado salen del modelo.</span>
-          </li>
-          <li>
-            <strong>El mueble llega a instalarse.</strong>
-            <span>Seguimiento de proyecto hasta instalación.</span>
-          </li>
-        </ol>
-        <p class="cadena-note">En público se explica el flujo. No se publican rutas internas, código ni nombres de automatizaciones privadas.</p>
-      </div>
-    </section>
+        <!-- ============================================================
+             ACT 2: MANIFIESTO — SCROLL-SCRUBBED WORD REVEAL
+             ============================================================ -->
+        <section class="manifesto" id="manifiesto" data-theme="light">
+          <div class="manifesto-inner">
+            <div class="section-mark">
+              <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+              <span>MODULA 3D STUDIO</span>
+            </div>
 
-    <section class="realidad" id="realidad">
-      <div class="section-mark">
-        <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-        <span>DEL RENDER A LA REALIDAD</span>
-      </div>
-      <h2>Mismo encuadre. Dos pruebas distintas.</h2>
-      <div class="split">
-        <figure class="split-half split-render">
-          <div class="split-visual" aria-hidden="true">
-            <span class="ghost-cabinet"></span>
+            <p class="manifesto-line" id="manifesto-line" data-word-scrub>
+              Un solo archivo 3D controla corte, canto y maquinado.
+            </p>
+
+            <div class="manifesto-foot">
+              <p class="manifesto-body">Diseño 3D, ingeniería digital y mobiliario a medida: del modelo aprobado directo a corte, etiquetado y maquinado, con el precio más justo y fidelidad total al render.</p>
+              <div class="manifesto-principles" aria-label="Principios de ingeniería">
+                <div class="principle">
+                  <span class="principle-rule" aria-hidden="true"></span>
+                  <strong>Un solo origen de verdad</strong>
+                  <p>El taller no traduce un boceto a mano.</p>
+                </div>
+                <div class="principle">
+                  <span class="principle-rule" aria-hidden="true"></span>
+                  <strong>Sin cotizar a ojo</strong>
+                  <p>Cada número sale de piezas, tableros, cantos y herrajes reales.</p>
+                </div>
+              </div>
+            </div>
           </div>
-          <figcaption><span class="seal">RENDER</span> Vista del modelo aprobado. Aún no hay par publicado en esta página.</figcaption>
-        </figure>
-        <figure class="split-half split-foto">
-          <div class="split-empty">
-            <img class="split-logo" src="assets/logo-modula-3d-studio.jpg" alt="" width="160" height="160">
-            <p>FOTO DE PROYECTO — por publicar</p>
+        </section>
+
+        <!-- SEAM 2: Architectural Millimeter Laser Sweep (Manifiesto -> Del Plano) -->
+        <div class="seam seam-ruler" id="seam-ruler" aria-hidden="true">
+          <div class="seam-ruler-track">
+            <span class="seam-ruler-line"></span>
+            <span class="seam-ruler-cursor"></span>
           </div>
-          <figcaption><span class="seal">FOTO DE PROYECTO</span> Cuando exista el par autorizado, irá aquí, en el mismo encuadre.</figcaption>
-        </figure>
-      </div>
-    </section>
+          <div class="seam-ruler-ticks">
+            <span>000</span><span>600</span><span>1200</span><span>1800</span><span>2400 mm</span>
+          </div>
+        </div>
 
-    <section class="material" id="material">
-      <div class="section-mark">
-        <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-        <span>MATERIAL Y HERRAJE</span>
-      </div>
-      <div class="material-head">
-        <h2>La madera manda. El herraje se siente.</h2>
-        <p>Historial de trabajo: melamina, MDF enchapado, tzalam, teca, nogal, pino, triplay, granito y mármol. Herrajes y sistemas push mostrados en instalación. Marcas citables solo como historial, sin patrocinio: Blum, Hettich, Ducasse, Arauco, Tecnotabla, Cantab, Sayer.</p>
-      </div>
-      <div class="macros">
-        <figure class="macro macro-veta">
-          <div class="macro-swatch" aria-hidden="true"></div>
-          <figcaption>Veta y canto. La melamina y el enchapado se ven como son.</figcaption>
-        </figure>
-        <figure class="macro macro-corredera">
-          <div class="macro-swatch" aria-hidden="true"></div>
-          <figcaption>Corredera. El cajón que cierra solo.</figcaption>
-        </figure>
-        <figure class="macro macro-push">
-          <div class="macro-swatch" aria-hidden="true"></div>
-          <figcaption>Sistema push. La puerta que ya no estorba.</figcaption>
-        </figure>
-      </div>
-    </section>
+        <!-- ============================================================
+             ACT 3: DEL PLANO AL MUEBLE — EMOTIONAL PEAK (SVG + 3D PBR)
+             ============================================================ -->
+        <section class="plano" id="plano" data-theme="stone">
+          <div class="plano-pin" id="plano-pin">
+            <div class="plano-head">
+              <div class="section-mark">
+                <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+                <span>DEL PLANO AL MUEBLE</span>
+              </div>
+              <div class="plano-phase-pills" role="tablist" aria-label="Fases de construcción del mueble">
+                <button class="phase-pill is-active" type="button" data-plano-mode="0" role="tab" aria-selected="true">Elevación 2D</button>
+                <button class="phase-pill" type="button" data-plano-mode="1" role="tab" aria-selected="false">Despiece 3D</button>
+                <button class="phase-pill" type="button" data-plano-mode="2" role="tab" aria-selected="false">Mueble ensamblado</button>
+              </div>
+            </div>
 
-    <section class="cnc" id="cnc">
-      <div class="cnc-pin">
-        <div class="section-mark light">
+            <div class="plano-grid">
+              <div class="plano-copy">
+                <h2>La elevación se dibuja. Después se vuelve volumen.</h2>
+                <p>Primero se mide el espacio real. Después se modela la pieza con espesores, holguras y herrajes. El cliente aprueba un render fiel. El taller recibe piezas, no interpretaciones.</p>
+
+                <dl class="plano-specs">
+                  <div>
+                    <dt>Fase activa</dt>
+                    <dd id="plano-phase-label">Elevación as-built · líneas constructivas</dd>
+                  </div>
+                  <div>
+                    <dt>Tolerancia de modelo</dt>
+                    <dd>Espesores 18 mm · holgura de puerta 2 mm</dd>
+                  </div>
+                </dl>
+
+                <div class="plano-badges">
+                  <span class="seal">CONCEPTO</span>
+                  <span class="plano-drag-note">Arrastra en el visor para girar la vista 3D</span>
+                </div>
+              </div>
+
+              <figure class="elevation-stage" id="elevation-stage" data-cursor="ROTAR 3D" aria-label="Elevación técnica de mobiliario modular que evoluciona de línea 2D a ensamble 3D">
+                <!-- Architectural SVG Blueprint (Phase 0 -> 1) -->
+                <div class="elevation-svg-wrap" id="elevation-svg-wrap">
+                  <svg viewBox="0 0 460 520" role="img" aria-labelledby="elev-title">
+                    <title id="elev-title">Elevación conceptual de clóset modular a medida</title>
+                    <g class="blueprint-grid" stroke="rgba(43,45,48,0.08)" stroke-width="0.75">
+                      <line x1="20" y1="60" x2="440" y2="60"/>
+                      <line x1="20" y1="180" x2="440" y2="180"/>
+                      <line x1="20" y1="300" x2="440" y2="300"/>
+                      <line x1="20" y1="420" x2="440" y2="420"/>
+                      <line x1="120" y1="20" x2="120" y2="500"/>
+                      <line x1="230" y1="20" x2="230" y2="500"/>
+                      <line x1="340" y1="20" x2="340" y2="500"/>
+                    </g>
+                    <g class="draw-lines" fill="none" stroke="#2B2D30" stroke-width="1.5">
+                      <!-- Outer carcass + 18mm inner double line -->
+                      <rect x="64" y="48" width="332" height="428"/>
+                      <rect x="74" y="58" width="312" height="388"/>
+                      <!-- Zoclo / Plinth -->
+                      <line x1="64" y1="446" x2="396" y2="446"/>
+                      <!-- Vertical dividers -->
+                      <line x1="176" y1="58" x2="176" y2="446"/>
+                      <line x1="284" y1="58" x2="284" y2="446"/>
+                      <!-- Upper shelves -->
+                      <line x1="74" y1="142" x2="386" y2="142"/>
+                      <line x1="176" y1="214" x2="284" y2="214"/>
+                      <line x1="176" y1="286" x2="284" y2="286"/>
+                      <!-- Hanging rails -->
+                      <line x1="88" y1="176" x2="162" y2="176"/>
+                      <line x1="298" y1="176" x2="372" y2="176"/>
+                      <!-- Drawer bank -->
+                      <line x1="74" y1="344" x2="386" y2="344"/>
+                      <line x1="74" y1="395" x2="386" y2="395"/>
+                      <!-- Champagne edge pulls -->
+                      <line x1="110" y1="358" x2="140" y2="358" stroke="#C8A87C" stroke-width="2.4"/>
+                      <line x1="215" y1="358" x2="245" y2="358" stroke="#C8A87C" stroke-width="2.4"/>
+                      <line x1="320" y1="358" x2="350" y2="358" stroke="#C8A87C" stroke-width="2.4"/>
+                      <line x1="110" y1="409" x2="140" y2="409" stroke="#C8A87C" stroke-width="2.4"/>
+                      <line x1="215" y1="409" x2="245" y2="409" stroke="#C8A87C" stroke-width="2.4"/>
+                      <line x1="320" y1="409" x2="350" y2="409" stroke="#C8A87C" stroke-width="2.4"/>
+                    </g>
+                    <g class="draw-dims" fill="#8C6D46" stroke="#C8A87C" stroke-width="0.9" font-family="Poppins, sans-serif" font-size="12">
+                      <line x1="64" y1="28" x2="396" y2="28"/>
+                      <line x1="64" y1="22" x2="64" y2="34"/>
+                      <line x1="396" y1="22" x2="396" y2="34"/>
+                      <text x="230" y="22" text-anchor="middle" stroke="none">1800 mm</text>
+                      <line x1="418" y1="48" x2="418" y2="476"/>
+                      <line x1="412" y1="48" x2="424" y2="48"/>
+                      <line x1="412" y1="476" x2="424" y2="476"/>
+                      <text x="434" y="264" text-anchor="middle" stroke="none" transform="rotate(90 434 264)">2400 mm</text>
+                    </g>
+                  </svg>
+                </div>
+
+                <!-- Real-Time Three.js PBR Construction Sequence Canvas -->
+                <canvas id="plano-canvas" aria-hidden="true"></canvas>
+
+                <!-- 3D Anchored Technical Callouts (visible in assembled/exploded 3D phase) -->
+                <div class="plano-callouts" id="plano-callouts" aria-hidden="true">
+                  <span class="callout" data-callout="0"><i></i>Tablero 18 mm</span>
+                  <span class="callout" data-callout="1"><i></i>Holgura 2 mm</span>
+                  <span class="callout" data-callout="2"><i></i>Herraje champán</span>
+                </div>
+
+                <figcaption class="elevation-caption">Elevación y ensamble conceptual 3D. No es un proyecto entregado.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEAM 3: Architectural Depth Board Slide (Del Plano -> Oferta) -->
+        <div class="seam seam-curtain" id="seam-curtain" aria-hidden="true">
+          <div class="seam-curtain-bar"></div>
+        </div>
+
+        <!-- ============================================================
+             ACT 4: OFERTA — THREE DISTINCT ARCHITECTURAL CHAPTERS
+             ============================================================ -->
+        <section class="oferta" id="oferta" data-theme="light">
+
+          <!-- Chapter 4A: Residencial -->
+          <article class="acto acto-residencial">
+            <div class="acto-res-grid">
+              <div class="acto-res-copy">
+                <div class="section-mark">
+                  <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+                  <span>RESIDENCIAL</span>
+                </div>
+                <h2 data-split-lines>Cocinas, clósets y puertas que entran a la primera.</h2>
+                <p>Especialidad núcleo: cocinas, clósets, vestidores, centros de TV, puertas principales y plegables, muebles de baño, organizadores y piezas especiales CNC router o láser.</p>
+                <ul class="tipo-list">
+                  <li>Cocinas</li>
+                  <li>Clósets</li>
+                  <li>Vestidores</li>
+                  <li>Centros de TV</li>
+                  <li>Puertas</li>
+                  <li>Baños</li>
+                  <li>Organizadores</li>
+                  <li>Piezas CNC</li>
+                </ul>
+              </div>
+
+              <figure class="acto-media media-reveal" data-image-reveal>
+                <div class="media-frame">
+                  <img
+                    src="assets/oferta-residencial.jpg"
+                    alt="Render arquitectónico de cocina residencial a medida en roble blanco, nogal americano y travertino"
+                    width="1408"
+                    height="768"
+                    loading="lazy"
+                    data-parallax-image
+                  >
+                </div>
+                <figcaption class="media-cap">
+                  <span class="seal">RENDER</span>
+                  <span>Estudio de cocina y muros modulares en roble, nogal y travertino.</span>
+                </figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Internal Mitre Chevron Seam (Light -> Dark) -->
+          <div class="seam seam-chevron-dark" aria-hidden="true">
+            <svg viewBox="0 0 1440 72" preserveAspectRatio="none">
+              <polygon points="0,72 720,0 1440,72" fill="#2b2d30"/>
+              <polyline points="0,72 720,1 1440,72" fill="none" stroke="#c8a87c" stroke-width="1.5"/>
+            </svg>
+          </div>
+
+          <!-- Chapter 4B: Retail y Hostelería -->
+          <article class="acto acto-retail" data-theme="dark">
+            <div class="acto-retail-grid">
+              <figure class="acto-media media-reveal" data-image-reveal>
+                <div class="media-frame">
+                  <img
+                    src="assets/oferta-retail.jpg"
+                    alt="Render arquitectónico de barra de cafetería en duela de nogal, piedra grafito y latón champán"
+                    width="1408"
+                    height="768"
+                    loading="lazy"
+                    data-parallax-image
+                  >
+                </div>
+                <figcaption class="media-cap light">
+                  <span class="seal">RENDER</span>
+                  <span>Barra de atención y estantería modular en nogal ranurado y piedra grafito.</span>
+                </figcaption>
+              </figure>
+
+              <div class="acto-retail-copy">
+                <div class="section-mark light">
+                  <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+                  <span>RETAIL Y HOSTELERÍA</span>
+                </div>
+                <h2 data-split-lines>Barras, boutiques y cafés donde la ergonomía se decide en el modelo.</h2>
+                <p>Incursión selectiva: boutiques, cafeterías, pastelerías, restaurantes, barras de atención y hoteles boutique. El diseño, el uso diario y el presupuesto se cierran antes de cortar.</p>
+                <div class="retail-bars" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Internal Architectural Seam (Dark -> Light) -->
+          <div class="seam seam-chevron-light" aria-hidden="true">
+            <svg viewBox="0 0 1440 72" preserveAspectRatio="none">
+              <polygon points="0,72 720,0 1440,72" fill="#f4efe8"/>
+              <polyline points="0,72 720,1 1440,72" fill="none" stroke="#c8a87c" stroke-width="1.5"/>
+            </svg>
+          </div>
+
+          <!-- Chapter 4C: Aliados -->
+          <article class="acto acto-aliados">
+            <div class="aliados-grid">
+              <div class="aliados-copy">
+                <div class="section-mark">
+                  <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+                  <span>ALIADOS</span>
+                </div>
+                <h2 data-split-lines>Modelado y despiece para quien ya tiene el proyecto en la mesa.</h2>
+                <p>Ingeniería y visualización 3D para interioristas, arquitectos, marcas y talleres: modelado, despiece, optimización y documentación manufacturable. El aliado recibe piezas listas para fabricar, no un boceto abierto.</p>
+                <dl class="aliados-deliverables">
+                  <div>
+                    <dt>Entregable técnico</dt>
+                    <dd>Despiece constructivo, listas de partes y optimización 2D.</dd>
+                  </div>
+                  <div>
+                    <dt>Para quién</dt>
+                    <dd>Interioristas, arquitectos, marcas y talleres aliados.</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <figure class="acto-media media-reveal" data-image-reveal>
+                <div class="media-frame">
+                  <img
+                    src="assets/oferta-aliados.jpg"
+                    alt="Mesa técnica de muestras de nogal, roble, laminado grafito, travertino, bisagra champán y calibrador"
+                    width="1408"
+                    height="768"
+                    loading="lazy"
+                    data-parallax-image
+                  >
+                </div>
+                <figcaption class="media-cap">
+                  <span class="seal">CONCEPTO</span>
+                  <span>Especificación de tableros, ensambles a 45° y herrajes antes de pasar a máquina.</span>
+                </figcaption>
+              </figure>
+            </div>
+          </article>
+        </section>
+
+        <!-- SEAM 4: Architectural Contour / Saw-Kerf Transition (Oferta -> Cadena) -->
+        <div class="seam seam-contour" id="seam-contour" aria-hidden="true">
+          <canvas id="seam-contour-canvas"></canvas>
+        </div>
+
+        <!-- ============================================================
+             ACT 5: CADENA DIGITAL — 7 STAGES PINNED TIMELINE
+             ============================================================ -->
+        <section class="cadena" id="cadena" data-theme="dark">
+          <div class="cadena-pin" id="cadena-pin">
+            <div class="cadena-layout">
+              <div class="cadena-sidebar">
+                <div class="section-mark light">
+                  <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+                  <span>CADENA DIGITAL</span>
+                </div>
+                <h2>Siete etapas. Un solo origen de verdad.</h2>
+
+                <!-- Synchronized architectural schematic readout -->
+                <div class="cadena-hud" aria-live="polite">
+                  <div class="cadena-hud-top">
+                    <span class="cadena-step-num" id="cadena-step-num">01 / 07</span>
+                    <span class="cadena-step-tag" id="cadena-step-tag">LEVANTAMIENTO</span>
+                  </div>
+                  <div class="cadena-progress-rail" aria-hidden="true">
+                    <span class="cadena-progress-fill" id="cadena-progress-fill"></span>
+                  </div>
+                  <svg class="cadena-diagram" id="cadena-diagram" viewBox="0 0 320 140" fill="none" aria-hidden="true">
+                    <rect x="12" y="16" width="296" height="108" stroke="rgba(221,214,204,0.2)"/>
+                    <g id="diagram-grid" stroke="rgba(200,168,124,0.22)" stroke-width="1">
+                      <line x1="12" y1="52" x2="308" y2="52"/>
+                      <line x1="12" y1="88" x2="308" y2="88"/>
+                      <line x1="110" y1="16" x2="110" y2="124"/>
+                      <line x1="210" y1="16" x2="210" y2="124"/>
+                    </g>
+                    <rect id="diagram-highlight" x="18" y="22" width="86" height="96" stroke="#E3C9A6" stroke-width="1.6" fill="rgba(200,168,124,0.12)"/>
+                    <line id="diagram-scan" x1="12" y1="16" x2="12" y2="124" stroke="#E3C9A6" stroke-width="2"/>
+                  </svg>
+                  <p class="cadena-note">En público se explica el flujo. No se publican rutas internas, código ni nombres de automatizaciones privadas.</p>
+                </div>
+              </div>
+
+              <ol class="etapas" id="etapas">
+                <li class="is-on" data-stage="0" data-tag="LEVANTAMIENTO">
+                  <span class="etapa-idx">01</span>
+                  <div class="etapa-content">
+                    <strong>Medimos el espacio.</strong>
+                    <span>Levantamiento as-built: muros, claros, desplomes y vanos. El mueble entra a la primera.</span>
+                  </div>
+                </li>
+                <li data-stage="1" data-tag="MODELADO">
+                  <span class="etapa-idx">02</span>
+                  <div class="etapa-content">
+                    <strong>Modelamos la pieza.</strong>
+                    <span>Modelado constructivo: piezas reales, espesores y holguras.</span>
+                  </div>
+                </li>
+                <li data-stage="2" data-tag="VISUALIZACIÓN">
+                  <span class="etapa-idx">03</span>
+                  <div class="etapa-content">
+                    <strong>El render dice la verdad.</strong>
+                    <span>Visualización 3D fiel: cámara, juntas y escala. Cero sorpresa entre render e instalado.</span>
+                  </div>
+                </li>
+                <li data-stage="3" data-tag="DESPIECE">
+                  <span class="etapa-idx">04</span>
+                  <div class="etapa-content">
+                    <strong>El despiece pone el precio.</strong>
+                    <span>Lista de materiales y análisis económico. No se cotiza por metro lineal a ojo.</span>
+                  </div>
+                </li>
+                <li data-stage="4" data-tag="OPTIMIZACIÓN 2D">
+                  <span class="etapa-idx">05</span>
+                  <div class="etapa-content">
+                    <strong>El corte aprovecha el tablero.</strong>
+                    <span>Optimización de corte 2D: menos merma, veta y kerf respetados.</span>
+                  </div>
+                </li>
+                <li data-stage="5" data-tag="MAQUINADO">
+                  <span class="etapa-idx">06</span>
+                  <div class="etapa-content">
+                    <strong>La etiqueta no se pierde.</strong>
+                    <span>Planos, corte, etiquetas por pieza y maquinado salen del modelo.</span>
+                  </div>
+                </li>
+                <li data-stage="6" data-tag="INSTALACIÓN">
+                  <span class="etapa-idx">07</span>
+                  <div class="etapa-content">
+                    <strong>El mueble llega a instalarse.</strong>
+                    <span>Seguimiento de proyecto hasta instalación.</span>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEAM 5: Dual-Shutter Split Aperture (Cadena -> Render vs Realidad) -->
+        <div class="seam seam-split" id="seam-split" aria-hidden="true">
+          <span class="seam-shutter seam-shutter-l"></span>
+          <span class="seam-shutter seam-shutter-r"></span>
+          <span class="seam-split-axis"></span>
+        </div>
+
+        <!-- ============================================================
+             ACT 6: DEL RENDER A LA REALIDAD — 1:1 INTERACTIVE CAD/RENDER X-RAY
+             ============================================================ -->
+        <section class="realidad" id="realidad" data-theme="light">
+          <div class="realidad-head">
+            <div>
+              <div class="section-mark">
+                <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+                <span>DEL RENDER A LA REALIDAD</span>
+              </div>
+              <h2 data-split-lines>Mismo encuadre. Del modelo constructivo al mueble.</h2>
+            </div>
+            <p class="realidad-lede">Arrastra el filete central para comparar el modelo constructivo con su render aprobado en el mismo encuadre exacto. Cuando se publique el par de obra autorizado, la fotografía instalada ocupará su lugar en la ficha contigua.</p>
+          </div>
+
+          <div class="realidad-grid">
+            <!-- Interactive 1:1 Draggable Comparison Stage -->
+            <figure class="compare-stage" id="compare-stage" data-cursor="ARRASTRAR">
+              <div class="compare-viewport" id="compare-viewport">
+                <img
+                  class="compare-img compare-base"
+                  src="assets/split-render-final.jpg"
+                  alt="Render aprobado de vestidor a medida en roble blanco y nogal americano"
+                  width="1280"
+                  height="960"
+                  loading="lazy"
+                >
+                <div class="compare-overlay" id="compare-overlay">
+                  <img
+                    class="compare-img compare-top"
+                    src="assets/split-cad-wireframe.jpg"
+                    alt="Modelo constructivo 3D en malla técnica exactamente alineado con el render aprobado"
+                    width="1280"
+                    height="960"
+                    loading="lazy"
+                  >
+                </div>
+
+                <span class="compare-badge badge-left">MODELO CONSTRUCTIVO</span>
+                <span class="compare-badge badge-right">RENDER APROBADO</span>
+
+                <div
+                  class="compare-handle"
+                  id="compare-handle"
+                  role="slider"
+                  tabindex="0"
+                  aria-label="Comparar modelo constructivo 3D y render aprobado"
+                  aria-valuemin="5"
+                  aria-valuemax="95"
+                  aria-valuenow="50"
+                >
+                  <span class="compare-knob" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+              <figcaption class="compare-cap">
+                <span class="seal">RENDER</span>
+                <span>Comparativa técnica 1:1: mismo archivo geométrico para despiece y visualización.</span>
+              </figcaption>
+            </figure>
+
+            <!-- Honest Installed Photo Slot -->
+            <figure class="installed-slot">
+              <div class="installed-card">
+                <img class="split-logo" src="assets/logo-modula-3d-studio.jpg" alt="Modula 3D Studio" width="160" height="160" loading="lazy">
+                <span class="seal">FOTO DE PROYECTO</span>
+                <h3>FOTO DE PROYECTO — por publicar</h3>
+                <p>No usamos fotografías ajenas ni simulamos obras entregadas. Cuando exista el par autorizado de obra instalada, entrará aquí en el mismo encuadre.</p>
+              </div>
+            </figure>
+          </div>
+        </section>
+
+        <!-- SEAM 6: 45-Degree Bevel Hairline Bridge -->
+        <div class="seam seam-bevel" aria-hidden="true">
+          <span class="seam-bevel-line"></span>
+        </div>
+
+        <!-- ============================================================
+             ACT 7: MATERIAL Y HERRAJE — MACRO PHOTOGRAPHY TRIPTYCH
+             ============================================================ -->
+        <section class="material" id="material" data-theme="light">
+          <div class="material-head">
+            <div>
+              <div class="section-mark">
+                <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+                <span>MATERIAL Y HERRAJE</span>
+              </div>
+              <h2 data-split-lines>La madera manda. El herraje se siente.</h2>
+            </div>
+            <div class="material-text">
+              <p>Historial de trabajo: melamina, MDF enchapado, tzalam, teca, nogal, pino, triplay, granito y mármol. Herrajes y sistemas push mostrados en instalación.</p>
+              <p class="material-brands">Marcas citables solo como historial, sin patrocinio: Blum · Hettich · Ducasse · Arauco · Tecnotabla · Cantab · Sayer.</p>
+            </div>
+          </div>
+
+          <div class="macros" data-reveal-group>
+            <figure class="macro macro-wide" data-image-reveal>
+              <div class="macro-frame">
+                <img
+                  src="assets/macro-veta.jpg"
+                  alt="Detalle macro de ensamble a 45 grados entre nogal americano, roble claro y filete champán"
+                  width="1280"
+                  height="960"
+                  loading="lazy"
+                  data-parallax-image
+                >
+              </div>
+              <figcaption>
+                <span class="seal">CONCEPTO</span>
+                <strong>Veta y canto.</strong> La melamina y el enchapado se ven como son.
+              </figcaption>
+            </figure>
+
+            <figure class="macro" data-image-reveal>
+              <div class="macro-frame">
+                <img
+                  src="assets/macro-corredera.jpg"
+                  alt="Detalle macro de cajón de nogal con corredera metálica oculta de cierre suave"
+                  width="1280"
+                  height="960"
+                  loading="lazy"
+                  data-parallax-image
+                >
+              </div>
+              <figcaption>
+                <span class="seal">CONCEPTO</span>
+                <strong>Corredera.</strong> El cajón que cierra solo.
+              </figcaption>
+            </figure>
+
+            <figure class="macro" data-image-reveal>
+              <div class="macro-frame">
+                <img
+                  src="assets/macro-push.jpg"
+                  alt="Detalle macro de puerta sin jaladera con sistema push embutido en bastidor grafito"
+                  width="1280"
+                  height="960"
+                  loading="lazy"
+                  data-parallax-image
+                >
+              </div>
+              <figcaption>
+                <span class="seal">CONCEPTO</span>
+                <strong>Sistema push.</strong> La puerta que ya no estorba.
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- SEAM 7: CNC Router Milling Path Sweep (Material -> Proceso CNC) -->
+        <div class="seam seam-cnc" id="seam-cnc" aria-hidden="true">
+          <div class="seam-cnc-groove">
+            <span class="seam-cnc-spindle"></span>
+          </div>
+        </div>
+
+        <!-- ============================================================
+             ACT 8: PROCESO CNC — PINNED HORIZONTAL WORKSHOP TRACK
+             ============================================================ -->
+        <section class="cnc" id="cnc" data-theme="dark">
+          <div class="cnc-backdrop" aria-hidden="true">
+            <img src="assets/cnc-taller.jpg" alt="" width="1408" height="768" loading="lazy" data-parallax-image>
+            <div class="cnc-scrim"></div>
+          </div>
+
+          <div class="cnc-pin" id="cnc-pin">
+            <div class="cnc-top">
+              <div>
+                <div class="section-mark light">
+                  <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+                  <span>PROCESO CNC</span>
+                </div>
+                <h2>Del archivo a la pieza.</h2>
+              </div>
+              <div class="cnc-progress-wrap" aria-hidden="true">
+                <span class="seal">PROCESO CNC</span>
+                <div class="cnc-meter"><i id="cnc-meter-fill"></i></div>
+              </div>
+            </div>
+
+            <div class="cnc-track" id="cnc-track">
+              <article class="cnc-card">
+                <div class="cnc-card-head">
+                  <span class="cnc-num">01</span>
+                  <svg class="cnc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <rect x="4" y="4" width="16" height="16"/>
+                    <path d="M4 10h16M10 10v10"/>
+                  </svg>
+                </div>
+                <h3>Archivo</h3>
+                <p>El modelo constructivo ya trae espesor, holgura y herraje. Cada pieza nace con código y orientación de veta.</p>
+              </article>
+
+              <article class="cnc-card">
+                <div class="cnc-card-head">
+                  <span class="cnc-num">02</span>
+                  <svg class="cnc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="12" cy="12" r="7"/>
+                    <circle cx="12" cy="12" r="2"/>
+                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                  </svg>
+                </div>
+                <h3>Corte</h3>
+                <p>Escuadradora y CNC router. El taller no recalcula a mano; el aprovechamiento de tablero respeta el kerf.</p>
+              </article>
+
+              <article class="cnc-card">
+                <div class="cnc-card-head">
+                  <span class="cnc-num">03</span>
+                  <svg class="cnc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M4 16L16 4M6 20l14-14M4 10l6-6"/>
+                  </svg>
+                </div>
+                <h3>Canto</h3>
+                <p>Enchapadora. El canto sigue la pieza y el espesor real del modelo, no una medida aproximada.</p>
+              </article>
+
+              <article class="cnc-card">
+                <div class="cnc-card-head">
+                  <span class="cnc-num">04</span>
+                  <svg class="cnc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M12 3v11M9 11l3 3 3-3M5 19h14"/>
+                  </svg>
+                </div>
+                <h3>Maquinado</h3>
+                <p>Perforaciones de bisagras, correderas y CNC láser para piezas especiales que llegan listas para armar.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEAM 8: Architectural Drafting Sheet Rise (CNC -> Cotizar) -->
+        <div class="seam seam-sheet" aria-hidden="true">
+          <span class="sheet-corner l"></span>
+          <span class="sheet-corner r"></span>
+        </div>
+
+        <!-- ============================================================
+             ACT 9: CÓMO COTIZAR + INTERACTIVE WHATSAPP BRIEF BUILDER
+             ============================================================ -->
+        <section class="cotizar" id="cotizar" data-theme="stone">
+          <div class="cotizar-grid">
+            <div class="cotizar-left">
+              <div class="section-mark">
+                <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+                <span>CÓMO COTIZAR</span>
+              </div>
+              <h2 data-split-lines>El precio justo sale del despiece, no de bajar calidad.</h2>
+              <p class="cotizar-lead">Cada propuesta se descompone en piezas, tableros, cantos, herrajes, maquinado y logística. Primero diseño y ergonomía. Después el número. Aquí no hay precios públicos: se cotiza el proyecto real.</p>
+              <p class="dato">Precios y plazos públicos: bajo cotización por proyecto real, sin tarifas genéricas por metro lineal.</p>
+            </div>
+
+            <div class="cotizar-right">
+              <ol class="pasos">
+                <li>
+                  <span class="paso-num">01</span>
+                  <div>
+                    <strong>Tipo de mueble o espacio</strong>
+                    <span>Cocina, clóset, vestidor, barra, puerta u otra pieza especial.</span>
+                  </div>
+                </li>
+                <li>
+                  <span class="paso-num">02</span>
+                  <div>
+                    <strong>Ciudad</strong>
+                    <span>CDMX o Estado de México, salvo otra cobertura confirmada.</span>
+                  </div>
+                </li>
+                <li>
+                  <span class="paso-num">03</span>
+                  <div>
+                    <strong>Medidas, planos o foto del lugar</strong>
+                    <span>Mientras más real el espacio, más fiel el modelo.</span>
+                  </div>
+                </li>
+                <li>
+                  <span class="paso-num">04</span>
+                  <div>
+                    <strong>Fecha objetivo</strong>
+                    <span>Para ordenar levantamiento, modelo y fabricación.</span>
+                  </div>
+                </li>
+              </ol>
+
+              <!-- Interactive Brief Composer -> Direct WhatsApp link -->
+              <div class="brief-builder" aria-label="Preparar mensaje para WhatsApp">
+                <p class="brief-title">Prepara tu mensaje para WhatsApp (opcional)</p>
+                <div class="brief-chips" id="brief-tipo" role="group" aria-label="Tipo de proyecto">
+                  <button type="button" class="chip is-active" data-value="Cocina a medida">Cocina</button>
+                  <button type="button" class="chip" data-value="Clóset o vestidor">Clóset / Vestidor</button>
+                  <button type="button" class="chip" data-value="Centro de TV o baño">Centro de TV / Baño</button>
+                  <button type="button" class="chip" data-value="Puerta principal o plegable">Puertas</button>
+                  <button type="button" class="chip" data-value="Proyecto retail u hostelería">Retail / Barra</button>
+                  <button type="button" class="chip" data-value="Modelado y despiece para aliado">Aliado 3D</button>
+                </div>
+                <div class="brief-chips brief-zona" id="brief-zona" role="group" aria-label="Zona del proyecto">
+                  <button type="button" class="chip is-active" data-value="CDMX">CDMX</button>
+                  <button type="button" class="chip" data-value="Estado de México">Estado de México</button>
+                </div>
+                <a class="btn btn-solid brief-cta" id="brief-wa-link" href="https://wa.me/525525081651" target="_blank" rel="noopener" data-magnetic="0.18" data-cursor="COTIZAR">
+                  <span>Cotizar por WhatsApp</span>
+                  <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="square"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEAM 9: Closing Modula Chevron Aperture (Cotizar -> Cierre) -->
+        <div class="seam seam-close-chevron" aria-hidden="true">
+          <svg viewBox="0 0 1440 96" preserveAspectRatio="none">
+            <polygon points="0,96 720,0 1440,96" fill="#2b2d30"/>
+            <polyline points="0,96 720,1 1440,96" fill="none" stroke="#c8a87c" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <!-- ============================================================
+             ACT 10: CIERRE MONUMENTAL & FOOTER
+             ============================================================ -->
+        <section class="cierre" id="cierre" data-theme="dark">
+          <div class="cierre-glow" aria-hidden="true"></div>
+          <div class="cierre-inner">
+            <img class="cierre-logo" src="assets/logo-modula-3d-studio.jpg" alt="Modula 3D Studio" width="280" height="280" loading="lazy">
+            <h2>¿Tienes un proyecto residencial, retail o de hostelería?</h2>
+            <p>Escríbenos con: 1) tipo de mueble o espacio, 2) ciudad, 3) medidas, planos o foto del lugar, 4) fecha objetivo.</p>
+            <a class="btn btn-solid" href="https://wa.me/525525081651" target="_blank" rel="noopener" data-magnetic="0.2" data-cursor="COTIZAR">
+              <span>Cotizar por WhatsApp</span>
+              <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="square"/>
+              </svg>
+            </a>
+            <p class="cierre-meta">
+              <a href="https://www.instagram.com/modula_3d/" target="_blank" rel="noopener">@modula_3d</a> · CDMX y Estado de México
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-left">
           <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-          <span>PROCESO CNC</span>
+          <p>MODULA 3D STUDIO · El render es el archivo vivo del mueble.</p>
         </div>
-        <h2>Del archivo a la pieza.</h2>
-        <div class="cnc-track" id="cnc-track">
-          <article>
-            <span>01</span>
-            <h3>Archivo</h3>
-            <p>El modelo constructivo ya trae espesor, holgura y herraje.</p>
-          </article>
-          <article>
-            <span>02</span>
-            <h3>Corte</h3>
-            <p>Escuadradora y CNC router. El taller no recalcula a mano.</p>
-          </article>
-          <article>
-            <span>03</span>
-            <h3>Canto</h3>
-            <p>Enchapadora. El canto sigue la pieza, no una medida aproximada.</p>
-          </article>
-          <article>
-            <span>04</span>
-            <h3>Maquinado</h3>
-            <p>Bisagras, correderas y CNC láser para piezas especiales.</p>
-          </article>
-        </div>
-        <p class="seal">PROCESO CNC</p>
-      </div>
-    </section>
+        <a class="footer-top" href="#hero">Volver arriba</a>
+      </footer>
+    </div>
+  </div>
 
-    <section class="cotizar" id="cotizar">
-      <div class="section-mark">
-        <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-        <span>CÓMO COTIZAR</span>
-      </div>
-      <h2>El precio justo sale del despiece, no de bajar calidad.</h2>
-      <p class="cotizar-lead">Cada propuesta se descompone en piezas, tableros, cantos, herrajes, maquinado y logística. Primero diseño y ergonomía. Después el número. Aquí no hay precios públicos: se cotiza el proyecto real.</p>
-      <ol class="pasos">
-        <li><strong>Tipo de mueble o espacio</strong><span>Cocina, clóset, barra, puerta u otra pieza.</span></li>
-        <li><strong>Ciudad</strong><span>CDMX o Estado de México, salvo otra cobertura confirmada.</span></li>
-        <li><strong>Medidas, planos o foto del lugar</strong><span>Mientras más real el espacio, más fiel el modelo.</span></li>
-        <li><strong>Fecha objetivo</strong><span>Para ordenar levantamiento, modelo y fabricación.</span></li>
-      </ol>
-      <p class="dato">Plazos públicos: [DATO POR CONFIRMAR]. Precios públicos: [DATO POR CONFIRMAR].</p>
-    </section>
-
-    <section class="cierre" id="cierre">
-      <img class="cierre-logo" src="assets/logo-modula-3d-studio.jpg" alt="Modula 3D Studio" width="280" height="280">
-      <h2>¿Tienes un proyecto residencial, retail o de hostelería?</h2>
-      <p>Escríbenos con: 1) tipo de mueble o espacio, 2) ciudad, 3) medidas, planos o foto del lugar, 4) fecha objetivo.</p>
-      <a class="btn btn-solid" href="https://wa.me/525525081651">Cotizar por WhatsApp</a>
-      <p class="cierre-meta">@modula_3d · CDMX y Estado de México</p>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-    <p>MODULA 3D STUDIO · El render es el archivo vivo del mueble.</p>
-  </footer>
-
+  <!-- Local vendored GSAP 3.13+ suite (zero CDN failure risk) -->
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="vendor/ScrollSmoother.min.js"></script>
+  <script src="vendor/SplitText.min.js"></script>
+  <script src="vendor/DrawSVGPlugin.min.js"></script>
+  <script src="vendor/ScrollToPlugin.min.js"></script>
+  <script src="vendor/CustomEase.min.js"></script>
   <script type="module" src="main.js"></script>
 </body>
 </html>
