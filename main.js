@@ -352,10 +352,14 @@ async function boot() {
     });
   });
 
-  // Clickable Residencial tabs work even if reduced-motion is active
+  // Clickable Residencial tabs, arrows & mobile touch swipe (work even in reduced-motion)
   const resSection = document.getElementById("oferta-residencial");
+  const resStage = document.getElementById("res-stage");
+  const resTabsList = document.getElementById("res-tabs");
   const resSlides = [...document.querySelectorAll("#res-stage .res-slide")];
   const resBtns = [...document.querySelectorAll("#res-tabs .tipo-btn")];
+  const resPrev = document.getElementById("res-prev");
+  const resNext = document.getElementById("res-next");
   const resCounterNum = document.getElementById("res-counter-num");
   const resCounterFill = document.getElementById("res-counter-fill");
   const resCounterName = document.getElementById("res-counter-name");
@@ -366,9 +370,15 @@ async function boot() {
   let activeRes = 0;
   let resAnim = null;
 
+  const centerActiveTabHorizontally = (btn) => {
+    if (!resTabsList || !btn || window.innerWidth > 960) return;
+    const targetLeft = btn.offsetLeft - (resTabsList.clientWidth - btn.offsetWidth) / 2;
+    resTabsList.scrollTo({ left: Math.max(0, targetLeft), behavior: reduceMotion ? "auto" : "smooth" });
+  };
+
   const showResSlide = (nextIdx, direction = 1, instant = false) => {
     if (!resSlides.length) return;
-    const targetIdx = Math.max(0, Math.min(resSlides.length - 1, nextIdx));
+    const targetIdx = ((nextIdx % resSlides.length) + resSlides.length) % resSlides.length;
     if (targetIdx === activeRes && !instant) return;
 
     const prevSlide = resSlides[activeRes];
@@ -379,6 +389,7 @@ async function boot() {
       const on = i === targetIdx;
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-selected", String(on));
+      if (on) centerActiveTabHorizontally(b);
     });
     if (resCounterNum) resCounterNum.textContent = `${String(targetIdx + 1).padStart(2, "0")} / ${String(resSlides.length).padStart(2, "0")}`;
     if (resCounterFill) resCounterFill.style.transform = `scaleX(${((targetIdx + 1) / resSlides.length).toFixed(3)})`;
@@ -406,8 +417,8 @@ async function boot() {
 
     const fromRight = direction >= 0;
     const startClip = fromRight ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)";
-    const prevImg = prevSlide.querySelector("img, .res-blueprint-plate");
-    const nextImg = nextSlide.querySelector("img, .res-blueprint-plate");
+    const prevImg = prevSlide.querySelector("img");
+    const nextImg = nextSlide.querySelector("img");
 
     prevSlide.classList.remove("is-active");
     prevSlide.classList.add("is-leaving");
@@ -423,18 +434,18 @@ async function boot() {
     });
 
     tl.set(nextSlide, { opacity: 1, visibility: "visible", clipPath: startClip }, 0);
-    if (nextImg) tl.fromTo(nextImg, { scale: 1.08 }, { scale: 1, duration: 0.78, ease: "power3.out" }, 0);
+    if (nextImg) tl.fromTo(nextImg, { scale: 1.08, filter: "none" }, { scale: 1, filter: "none", duration: 0.72, ease: "power3.out" }, 0);
 
-    tl.to(prevSlide, { opacity: 0.22, duration: 0.65, ease: "power2.out" }, 0);
-    if (prevImg) tl.to(prevImg, { scale: 1.05, filter: "blur(4px)", duration: 0.65, ease: "power2.out" }, 0);
+    tl.to(prevSlide, { opacity: 0.22, duration: 0.6, ease: "power2.out" }, 0);
+    if (prevImg) tl.to(prevImg, { scale: 1.05, filter: "blur(4px)", duration: 0.6, ease: "power2.out" }, 0);
 
-    tl.to(nextSlide, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.72, ease: "power3.inOut" }, 0);
+    tl.to(nextSlide, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.68, ease: "power3.inOut" }, 0);
 
     if (resBeam) {
       tl.fromTo(
         resBeam,
         { left: fromRight ? "100%" : "0%", opacity: 0.95 },
-        { left: fromRight ? "0%" : "100%", opacity: 0, duration: 0.72, ease: "power3.inOut" },
+        { left: fromRight ? "0%" : "100%", opacity: 0, duration: 0.68, ease: "power3.inOut" },
         0
       );
     }
@@ -444,10 +455,16 @@ async function boot() {
 
   let resManualLock = false;
   let resLockY = 0;
+  const triggerManualRes = (idx, dir) => {
+    resManualLock = true;
+    resLockY = window.scrollY;
+    showResSlide(idx, dir, false);
+  };
+
   window.addEventListener(
     "scroll",
     () => {
-      if (resManualLock && Math.abs(window.scrollY - resLockY) > 64) {
+      if (resManualLock && Math.abs(window.scrollY - resLockY) > 72) {
         resManualLock = false;
       }
     },
@@ -456,11 +473,45 @@ async function boot() {
 
   resBtns.forEach((btn, idx) => {
     btn.addEventListener("click", () => {
-      resManualLock = true;
-      resLockY = window.scrollY;
-      showResSlide(idx, idx >= activeRes ? 1 : -1, false);
+      triggerManualRes(idx, idx >= activeRes ? 1 : -1);
     });
   });
+
+  resPrev?.addEventListener("click", () => triggerManualRes(activeRes - 1, -1));
+  resNext?.addEventListener("click", () => triggerManualRes(activeRes + 1, 1));
+
+  // Touch & pointer horizontal swipe directly on the image frame
+  if (resStage) {
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swiping = false;
+    resStage.addEventListener(
+      "pointerdown",
+      (e) => {
+        swiping = true;
+        swipeStartX = e.clientX;
+        swipeStartY = e.clientY;
+      },
+      { passive: true }
+    );
+    resStage.addEventListener(
+      "pointerup",
+      (e) => {
+        if (!swiping) return;
+        swiping = false;
+        const dx = e.clientX - swipeStartX;
+        const dy = e.clientY - swipeStartY;
+        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0) triggerManualRes(activeRes + 1, 1);
+          else triggerManualRes(activeRes - 1, -1);
+        }
+      },
+      { passive: true }
+    );
+    resStage.addEventListener("pointercancel", () => {
+      swiping = false;
+    });
+  }
 
   // Fallback & reduced-motion completion state
   if (reduceMotion || !window.gsap || !window.ScrollTrigger) {
@@ -479,9 +530,10 @@ async function boot() {
   if (window.ScrollToPlugin) plugins.push(ScrollToPlugin);
   gsap.registerPlugin(...plugins);
 
-  // Smooth scrolling via GSAP ScrollSmoother (desktop only, native touch scroll on mobile)
+  // Smooth scrolling via GSAP ScrollSmoother (desktop >960px + fine pointer only; native scroll on mobile so CSS sticky works at 60fps)
+  const isDesktop = window.innerWidth > 960;
   let smoother = null;
-  if (window.ScrollSmoother && !isCoarsePointer) {
+  if (window.ScrollSmoother && isDesktop && !isCoarsePointer) {
     smoother = ScrollSmoother.create({
       wrapper: "#smooth-wrapper",
       content: "#smooth-content",
@@ -627,7 +679,6 @@ async function boot() {
      ------------------------------------------------------------ */
   const drawLines = document.querySelectorAll(".draw-lines rect, .draw-lines line");
   const drawDims = document.querySelector(".draw-dims");
-  const isDesktop = window.innerWidth > 960;
 
   if (drawLines.length) {
     if (window.DrawSVGPlugin) {
@@ -709,23 +760,42 @@ async function boot() {
 
   /* ------------------------------------------------------------
      ACT 4A: RESIDENCIAL — 8-ENVIRONMENT SCROLL DISSOLVE & WIPE
+     - Desktop: GSAP pin with scrubbed 8-room sequence
+     - Mobile: native CSS position: sticky runway driven by ScrollTrigger
      ------------------------------------------------------------ */
-  if (resSection && resSlides.length && isDesktop && !reduceMotion) {
-    ScrollTrigger.create({
-      trigger: resSection,
-      start: "top top",
-      end: () => `+=${resSlides.length * 46}%`,
-      pin: "#res-pin",
-      anticipatePin: 1,
-      scrub: true,
-      onUpdate: (self) => {
-        if (resManualLock) return;
-        const idx = Math.min(resSlides.length - 1, Math.floor(self.progress * resSlides.length));
-        if (idx !== activeRes) {
-          showResSlide(idx, idx > activeRes ? 1 : -1, false);
-        }
-      },
-    });
+  if (resSection && resSlides.length && !reduceMotion) {
+    if (isDesktop) {
+      ScrollTrigger.create({
+        trigger: resSection,
+        start: "top top",
+        end: () => `+=${resSlides.length * 46}%`,
+        pin: "#res-pin",
+        anticipatePin: 1,
+        scrub: true,
+        onUpdate: (self) => {
+          if (resManualLock) return;
+          const idx = Math.min(resSlides.length - 1, Math.floor(self.progress * resSlides.length));
+          if (idx !== activeRes) {
+            showResSlide(idx, idx > activeRes ? 1 : -1, false);
+          }
+        },
+      });
+    } else {
+      // Mobile: zero JS pin transform (native CSS sticky) + smooth scroll progression
+      ScrollTrigger.create({
+        trigger: resSection,
+        start: "top top+=76",
+        end: "bottom bottom",
+        scrub: true,
+        onUpdate: (self) => {
+          if (resManualLock) return;
+          const idx = Math.min(resSlides.length - 1, Math.floor(self.progress * resSlides.length));
+          if (idx !== activeRes) {
+            showResSlide(idx, idx > activeRes ? 1 : -1, false);
+          }
+        },
+      });
+    }
   }
 
   /* ------------------------------------------------------------

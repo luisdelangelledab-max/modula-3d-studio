@@ -10,14 +10,14 @@
 
 | # | Ambiente | Archivo en el sitio | Estado |
 |---|---|---|---|
-| 01 | Cocinas | `assets/oferta-residencial.jpg` | Aprobada (referencia maestra) |
-| 02 | Clósets | `assets/res-closets.jpg` | En generación / lista para swap |
-| 03 | Vestidores | `assets/res-vestidores.jpg` | En generación / lista para swap |
-| 04 | Centros de TV | `assets/res-centros-tv.jpg` | En generación / lista para swap |
-| 05 | Puertas | `assets/res-puertas.jpg` | En generación / lista para swap |
-| 06 | Baños | `assets/res-banos.jpg` | En generación / lista para swap |
-| 07 | Organizadores | `assets/res-organizadores.jpg` | En generación / lista para swap |
-| 08 | Piezas CNC | `assets/res-piezas-cnc.jpg` | En generación / lista para swap |
+| 01 | Cocinas | `assets/oferta-residencial.jpg` | Integrada (referencia maestra) |
+| 02 | Clósets | `assets/res-closets.jpg` | Integrada y optimizada (1600×900) |
+| 03 | Vestidores | `assets/res-vestidores.jpg` | Integrada y optimizada (1600×900) |
+| 04 | Centros de TV | `assets/res-centros-tv.jpg` | Integrada y optimizada (1600×900) |
+| 05 | Puertas | `assets/res-puertas.jpg` | Integrada y optimizada (1600×900) |
+| 06 | Baños | `assets/res-banos.jpg` | Integrada y optimizada (1600×900) |
+| 07 | Organizadores | `assets/res-organizadores.jpg` | Integrada y optimizada (1600×900) |
+| 08 | Piezas CNC | `assets/res-piezas-cnc.jpg` | Integrada y optimizada (1600×900) |
 
 ---
 
