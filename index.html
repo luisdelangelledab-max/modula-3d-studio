@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261229-8">
+  <link rel="stylesheet" href="styles.css?v=20261229-9">
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -84,189 +84,147 @@
       <main id="contenido">
 
         <!-- ============================================================
-             ACT 1: DIMENSIONAL HERO (DESKTOP) + SCROLL-SCRUBBED 9:16 VERTICAL VIDEO HERO (MOBILE)
+             ACT 1: SCROLL-SCRUBBED FULL-SCREEN VIDEO HERO (DESKTOP 16:9 + MOBILE 9:16)
              ============================================================ -->
-        <section class="hero" id="hero" data-theme="dark" data-mouse-parallax>
-          <!-- MOBILE-ONLY (<=960px): Scroll-linked vertical video hero replacing first block -->
-          <div class="hero-mobile-scrub" id="hero-mobile-scrub">
-            <div class="hero-mobile-pin" id="hero-mobile-pin">
-              <div class="hero-mobile-media" aria-hidden="true">
-                <img
-                  class="hero-mobile-poster"
-                  src="assets/hero-mobile-frames/f-001.webp"
-                  alt=""
-                  width="540"
-                  height="960"
-                  fetchpriority="high"
+        <section class="hero hero-film" id="hero" data-theme="dark">
+          <div class="hero-film-pin" id="hero-pin">
+            <div class="hero-film-media" id="hero-film-media">
+              <canvas
+                class="hero-scrub-canvas"
+                id="hero-scrub-canvas"
+                width="1280"
+                height="720"
+                role="img"
+                aria-label="Recorrido interactivo ligado al scroll del proyecto DEPA principal: del plano constructivo al render aprobado y la cocina en vida real"
+              ></canvas>
+              <noscript>
+                <video
+                  class="hero-fallback-video"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  poster="assets/hero-depa-frames/f-001.webp"
+                  width="1280"
+                  height="720"
                 >
-                <canvas
-                  id="hero-mobile-canvas"
-                  class="hero-mobile-canvas"
-                  width="540"
-                  height="960"
-                  aria-label="Recorrido vertical DEPA principal ligado al scroll: del plano constructivo al render aprobado y la cocina en vida real"
-                ></canvas>
-                <div class="hero-mobile-scrim"></div>
+                  <source src="assets/cierre-depa-hero.mp4?v=20261229-4" type="video/mp4">
+                </video>
+              </noscript>
+              <div class="hero-film-scrim" aria-hidden="true"></div>
+            </div>
+
+            <div class="hero-film-shell">
+              <div class="hero-film-top-bar">
+                <div class="hero-film-hud">
+                  <span class="hero-stage-pill" id="hero-stage-pill" aria-live="polite">
+                    <i aria-hidden="true"></i>
+                    <span id="hero-stage-text">PLANO AS-BUILT · CA 1</span>
+                  </span>
+                  <span class="hero-pct" id="hero-pct">00%</span>
+                </div>
+                <div class="hero-scroll-cue" id="hero-scroll-cue">
+                  <span class="hero-scroll-dot" aria-hidden="true"></span>
+                  <span>Desliza para recorrer del plano a la obra</span>
+                </div>
               </div>
 
-              <div class="hero-mobile-overlay" id="hero-mobile-overlay">
-                <div class="hm-top">
-                  <div class="hm-meta-bar" id="hm-meta-bar">
-                    <span class="hm-stage-pill" aria-live="polite">
-                      <i aria-hidden="true"></i>
-                      <span id="hm-stage-text">PLANO AS-BUILT · CA 1</span>
+              <div class="hero-film-copy" id="hero-film-copy">
+                <div class="hero-top-group">
+                  <!-- 1. Primer texto (Máxima jerarquía Hero + regla viva ligada al scroll) -->
+                  <h1 class="hero-q1" id="hero-q1">
+                    <span class="hero-line">
+                      <span class="hero-word" id="hero-w1">¿Tienes</span>
+                      <span class="hero-word" id="hero-w2">un</span>
                     </span>
+                    <span class="hero-line">
+                      <span class="hero-word is-accent" id="hero-w3">proyecto?</span>
+                    </span>
+                  </h1>
+                  <div class="hero-q1-rule-wrap" id="hero-q1-rule-wrap" aria-hidden="true">
+                    <span class="hero-q1-rule-fill" id="hero-q1-rule-fill"></span>
                   </div>
 
-                  <!-- 1. Primer texto: máxima jerarquía + aparición interactiva ligada al scroll -->
-                  <div class="hm-hero-title-wrap">
-                    <h2 class="hm-q1" id="hm-q1">
-                      <span class="hm-line">
-                        <span class="hm-word" id="hm-w1">¿Tienes</span>
-                        <span class="hm-word" id="hm-w2">un</span>
-                      </span>
-                      <span class="hm-line">
-                        <span class="hm-word is-accent" id="hm-w3">proyecto?</span>
-                      </span>
-                    </h2>
-                    <div class="hm-rule-wrap" id="hm-rule-wrap" aria-hidden="true">
-                      <span class="hm-rule-fill" id="hm-rule-fill"></span>
-                    </div>
-
-                    <!-- 2. Segundo texto: chips interactivos escalonados -->
-                    <p class="hm-q2" id="hm-q2" aria-label="Residencial, retail o de hostelería">
-                      <span class="hm-chip" id="hm-sec-0">Residencial,</span>
-                      <span class="hm-chip" id="hm-sec-1">retail</span>
-                      <span class="hm-chip-join" id="hm-sec-2">o de</span>
-                      <span class="hm-chip" id="hm-sec-3">hostelería</span>
-                    </p>
-                  </div>
+                  <!-- 2. Segundo texto (Etiquetas interactivas escalonadas) -->
+                  <p class="hero-q2" id="hero-q2" aria-label="Residencial, retail o de hostelería">
+                    <span class="hero-chip" id="hero-sec-0">Residencial,</span>
+                    <span class="hero-chip" id="hero-sec-1">retail</span>
+                    <span class="hero-chip-join" id="hero-sec-2">o de</span>
+                    <span class="hero-chip" id="hero-sec-3">hostelería</span>
+                  </p>
                 </div>
 
-                <div class="hm-bottom">
-                  <!-- 3. Encabezado intermedio en grande -->
-                  <div class="hm-mid-wrap" id="hm-mid-wrap">
-                    <span class="hm-mid-bar" id="hm-mid-bar" aria-hidden="true"></span>
-                    <h3 class="hm-mid-heading">Escríbenos con:</h3>
+                <div class="hero-bottom-group">
+                  <!-- 3. Encabezado intermedio (en grande) -->
+                  <div class="hero-mid-wrap" id="hero-mid-wrap">
+                    <span class="hero-mid-rule" id="hero-mid-rule" aria-hidden="true"></span>
+                    <h2 class="hero-mid-heading">Escríbenos con:</h2>
                   </div>
 
-                  <!-- 4. Elementos dinámicos con transición 1 por 1 ligada al scroll -->
-                  <div class="hm-switcher" id="hm-switcher">
-                    <span class="hm-switcher-edge" id="hm-switcher-edge" aria-hidden="true"></span>
-                    <div class="hm-switcher-head">
-                      <span class="hm-step-badge" id="hm-step-badge">PASO 01 / 04</span>
-                      <div class="hm-prog-track" aria-hidden="true">
-                        <span><i id="hm-prog-0"></i></span>
-                        <span><i id="hm-prog-1"></i></span>
-                        <span><i id="hm-prog-2"></i></span>
-                        <span><i id="hm-prog-3"></i></span>
+                  <!-- 4. Elementos dinámicos con transición sucesiva (tarjeta interactiva 4 pasos) -->
+                  <div class="hero-rotator-block" id="hero-rotator-block">
+                    <div class="hero-rotator-edge" id="hero-rotator-edge" aria-hidden="true"></div>
+                    <div class="hero-rotator-head">
+                      <span class="hero-step-badge" id="hero-step-badge">PASO 01 / 04</span>
+                      <div class="hero-dyn-dots" aria-hidden="true">
+                        <span id="hero-dot-0"><i id="hero-prog-0"></i></span>
+                        <span id="hero-dot-1"><i id="hero-prog-1"></i></span>
+                        <span id="hero-dot-2"><i id="hero-prog-2"></i></span>
+                        <span id="hero-dot-3"><i id="hero-prog-3"></i></span>
                       </div>
                     </div>
-                    <div class="hm-items-stage" aria-live="polite">
-                      <div class="hm-dyn-item" id="hm-dyn-0"><b>01</b><span>Tipo de mueble o espacio</span></div>
-                      <div class="hm-dyn-item" id="hm-dyn-1"><b>02</b><span>Ciudad</span></div>
-                      <div class="hm-dyn-item" id="hm-dyn-2"><b>03</b><span>Medidas, planos o foto del lugar</span></div>
-                      <div class="hm-dyn-item" id="hm-dyn-3"><b>04</b><span>Fecha objetivo</span></div>
+                    <div class="hero-rotator" id="hero-rotator" aria-live="polite">
+                      <div class="hero-dyn-item" id="hero-dyn-0" data-step="0"><b>01</b><span>Tipo de mueble o espacio</span></div>
+                      <div class="hero-dyn-item" id="hero-dyn-1" data-step="1"><b>02</b><span>Ciudad</span></div>
+                      <div class="hero-dyn-item" id="hero-dyn-2" data-step="2"><b>03</b><span>Medidas, planos o foto del lugar</span></div>
+                      <div class="hero-dyn-item" id="hero-dyn-3" data-step="3"><b>04</b><span>Fecha objetivo</span></div>
                     </div>
                   </div>
 
-                  <!-- 5. Cierre / Botón CTA con acento verde WhatsApp en esquina -->
-                  <div class="hm-cta-shell" id="hm-cta-shell">
-                    <span class="cierre-wa-ring" id="hm-wa-ring" aria-hidden="true"></span>
-                    <span class="cierre-wa-beacon" id="hm-wa-beacon" aria-hidden="true"></span>
-                    <a class="btn btn-solid btn-cierre-hero btn-wa hm-cta" id="hm-cta" href="https://wa.me/525525081651" target="_blank" rel="noopener">
-                      <span class="cierre-wa-corner" aria-hidden="true"></span>
-                      <span class="cierre-wa-badge" aria-hidden="true">
-                        <svg viewBox="0 0 32 32" focusable="false">
-                          <path d="M16.01 4C9.39 4 4 9.38 4 16c0 2.11.55 4.17 1.6 5.99L4 28l6.17-1.61A11.94 11.94 0 0 0 16.01 28C22.62 28 28 22.62 28 16S22.62 4 16.01 4zm6.96 16.92c-.29.82-1.71 1.56-2.37 1.66-.61.09-1.39.13-2.24-.14-.52-.17-1.19-.39-2.05-.76-3.61-1.56-5.96-5.2-6.14-5.44-.18-.24-1.47-1.96-1.47-3.74 0-1.78.93-2.66 1.26-3.02.33-.36.72-.45.96-.45.24 0 .48 0 .69.01.22.01.52-.08.81.62.29.71 1 2.45 1.09 2.63.09.18.15.39.03.63-.12.24-.18.39-.36.6-.18.21-.38.47-.54.63-.18.18-.37.38-.16.74.21.36.94 1.55 2.02 2.51 1.39 1.24 2.56 1.62 2.92 1.8.36.18.57.15.78-.09.21-.24.9-1.05 1.14-1.41.24-.36.48-.3.81-.18.33.12 2.1.99 2.46 1.17.36.18.6.27.69.42.09.15.09.87-.2 1.69z"/>
+                  <!-- 5. Cierre / Botón con acento verde WhatsApp en esquina + firma Modula -->
+                  <div class="hero-cta-row">
+                    <div class="hero-cta-shell" id="hero-cta-shell">
+                      <span class="hero-wa-ring" id="hero-wa-ring" aria-hidden="true"></span>
+                      <span class="hero-wa-beacon" id="hero-wa-beacon" aria-hidden="true"></span>
+                      <a class="btn btn-solid btn-hero-wa btn-wa" id="hero-cta" href="https://wa.me/525525081651" target="_blank" rel="noopener" data-magnetic="0.2" data-cursor="COTIZAR">
+                        <span class="hero-wa-corner" aria-hidden="true"></span>
+                        <span class="hero-wa-badge" aria-hidden="true">
+                          <svg viewBox="0 0 32 32" focusable="false">
+                            <path d="M16.01 4C9.39 4 4 9.38 4 16c0 2.11.55 4.17 1.6 5.99L4 28l6.17-1.61A11.94 11.94 0 0 0 16.01 28C22.62 28 28 22.62 28 16S22.62 4 16.01 4zm6.96 16.92c-.29.82-1.71 1.56-2.37 1.66-.61.09-1.39.13-2.24-.14-.52-.17-1.19-.39-2.05-.76-3.61-1.56-5.96-5.2-6.14-5.44-.18-.24-1.47-1.96-1.47-3.74 0-1.78.93-2.66 1.26-3.02.33-.36.72-.45.96-.45.24 0 .48 0 .69.01.22.01.52-.08.81.62.29.71 1 2.45 1.09 2.63.09.18.15.39.03.63-.12.24-.18.39-.36.6-.18.21-.38.47-.54.63-.18.18-.37.38-.16.74.21.36.94 1.55 2.02 2.51 1.39 1.24 2.56 1.62 2.92 1.8.36.18.57.15.78-.09.21-.24.9-1.05 1.14-1.41.24-.36.48-.3.81-.18.33.12 2.1.99 2.46 1.17.36.18.6.27.69.42.09.15.09.87-.2 1.69z"/>
+                          </svg>
+                        </span>
+                        <span>Cotizar por WhatsApp</span>
+                        <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="square"/>
                         </svg>
-                      </span>
-                      <span>Cotizar por WhatsApp</span>
-                      <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                        <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="square"/>
-                      </svg>
-                      <span class="cierre-cta-sheen" id="hm-cta-sheen" aria-hidden="true"></span>
-                    </a>
-                  </div>
+                        <span class="hero-cta-sheen" id="hero-cta-sheen" aria-hidden="true"></span>
+                      </a>
+                    </div>
 
-                  <div class="hm-footer-meta" id="hm-footer-meta">
-                    <span>@modula_3d</span>
-                    <span>CDMX y Estado de México</span>
+                    <div class="hero-brand-close" id="hero-brand-close">
+                      <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+                      <div class="hero-brand-close-meta">
+                        <strong>MODULA 3D STUDIO</strong>
+                        <p class="hero-meta">
+                          <a href="https://www.instagram.com/modula_3d/" target="_blank" rel="noopener">@modula_3d</a> · CDMX y Estado de México
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div class="hm-scroll-rail" aria-hidden="true">
-                <span class="hm-scroll-rail-fill" id="hm-scroll-rail-fill"></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="hero-backdrop" aria-hidden="true">
-            <img
-              class="hero-bg-photo"
-              src="assets/hero-atelier-bg.jpg"
-              alt=""
-              width="1600"
-              height="900"
-              fetchpriority="high"
-            >
-            <div class="hero-scrim"></div>
-            <div class="hero-draft-grid" data-mouse-depth="0.015"></div>
-            <span class="plane plane-back" data-mouse-depth="0.028"></span>
-            <span class="plane plane-mid" data-mouse-depth="-0.022"></span>
-            <span class="plane plane-front" data-mouse-depth="0.036"></span>
-          </div>
-
-          <div class="hero-grid">
-            <div class="hero-copy">
-              <div class="hero-signature">
-                <span class="hero-fillet" aria-hidden="true"></span>
-                <span>MODULA 3D STUDIO</span>
-              </div>
-              <h1 class="hero-title" id="hero-title" data-split-lines>Del modelo aprobado al mueble instalado.</h1>
-              <p class="lede">Diseño 3D, ingeniería digital y mobiliario a medida. El render no decora: es el mismo modelo que corta, etiqueta y maquina.</p>
-              <div class="hero-actions">
-                <a class="btn btn-solid btn-wa" href="https://wa.me/525525081651" target="_blank" rel="noopener" data-magnetic="0.2" data-cursor="COTIZAR">
-                  <svg class="btn-wa-mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M10 2.5a7.5 7.5 0 0 0-6.44 11.35L2.5 17.5l3.78-1A7.5 7.5 0 1 0 10 2.5Z"/>
-                    <path d="M7.7 7.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.6 1.4c.1.2 0 .4-.1.6l-.4.4c-.1.1-.1.3 0 .5.4.7 1 1.3 1.7 1.7.2.1.4.1.5 0l.4-.4c.2-.1.4-.2.6-.1l1.4.6c.3.1.4.3.4.5v.5c0 .2 0 .5-.4.7-.5.3-1.4.4-2.5-.1-1.4-.6-2.8-2-3.4-3.4-.5-1.1-.4-2-.1-2.5Z"/>
-                  </svg>
-                  <span>Cotizar por WhatsApp</span>
-                  <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                    <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="square"/>
-                  </svg>
-                </a>
-                <a class="btn btn-line" href="#video" data-magnetic="0.16" data-cursor="VIDEO">
-                  <span>Ver el video</span>
-                </a>
-                <a class="btn btn-line" href="#cadena" data-magnetic="0.16" data-cursor="EXPLORAR">
-                  <span>Ver cómo se fabrica</span>
-                </a>
-              </div>
-              <p class="zone">CDMX y Estado de México · @modula_3d</p>
-            </div>
-
-            <div class="hero-stage" id="hero-stage" data-cursor="3D">
-              <div class="hero-stage-frame" aria-hidden="true">
-                <span class="corner tl"></span>
-                <span class="corner tr"></span>
-                <span class="corner bl"></span>
-                <span class="corner br"></span>
-              </div>
-              <canvas id="hero-canvas" aria-hidden="true"></canvas>
-              <img
-                class="hero-logo"
-                id="hero-logo"
-                src="assets/logo-modula-3d-studio.jpg"
-                alt="Modula 3D Studio"
-                width="520"
-                height="520"
-                fetchpriority="high"
-              >
-              <div class="hero-stage-caption">
-                <span class="seal">CONCEPTO</span>
-                <span class="hero-stage-hint">Monograma modular · planos ensamblados</span>
+              <div class="hero-film-footer">
+                <div class="hero-scrub-rail" aria-hidden="true">
+                  <span class="hero-scrub-fill" id="hero-scrub-fill"></span>
+                </div>
+                <nav class="hero-chapters" id="hero-chapters" aria-label="Etapas del recorrido inicial">
+                  <button type="button" class="hero-chapter-btn is-active" data-hero-progress="0" aria-current="true"><b>01</b><span>Planta</span></button>
+                  <button type="button" class="hero-chapter-btn" data-hero-progress="0.22"><b>02</b><span>Elevaciones</span></button>
+                  <button type="button" class="hero-chapter-btn" data-hero-progress="0.45"><b>03</b><span>Modelo 3D</span></button>
+                  <button type="button" class="hero-chapter-btn" data-hero-progress="0.68"><b>04</b><span>Render</span></button>
+                  <button type="button" class="hero-chapter-btn" data-hero-progress="0.93"><b>05</b><span>Obra real</span></button>
+                </nav>
               </div>
             </div>
           </div>
@@ -1162,122 +1120,44 @@
         </div>
 
         <!-- ============================================================
-             ACT 10: CIERRE MONUMENTAL FULL-SCREEN VIDEO + SECUENCIA PROGRESIVA
+             ACT 10: CIERRE MONUMENTAL MODULA 3D STUDIO
              ============================================================ -->
-        <section class="cierre cierre-film" id="cierre" data-theme="dark">
-          <div class="cierre-media" style="background:#1b1d20 url('assets/cierre-depa-poster.webp?v=20261229-4') center/cover no-repeat;">
-            <video
-              class="cierre-video"
-              id="cierre-video"
-              muted
-              loop
-              playsinline
-              preload="metadata"
-              poster="assets/cierre-depa-poster.webp?v=20261229-4"
-              width="1280"
-              height="720"
-              aria-label="Recorrido del proyecto DEPA principal: del plano constructivo al render aprobado y la cocina en vida real"
-            >
-              <source src="assets/cierre-depa-hero.mp4?v=20261229-4" type="video/mp4">
-            </video>
-            <div class="cierre-scrim" aria-hidden="true"></div>
-          </div>
-
-          <div class="cierre-shell">
-            <div class="cierre-top-bar">
-              <div class="cierre-film-controls">
-                <span class="cierre-stage-pill" id="cierre-stage-pill" aria-live="polite">
-                  <i aria-hidden="true"></i>
-                  <span id="cierre-stage-text">PLANO AS-BUILT · CA 1</span>
-                </span>
-                <button
-                  type="button"
-                  class="cierre-play-btn"
-                  id="cierre-play-btn"
-                  aria-pressed="false"
-                  aria-label="Pausar o reproducir video de fondo"
-                >Reproducir</button>
-              </div>
+        <section class="cierre cierre-monumental" id="cierre" data-theme="dark">
+          <div class="cierre-monumental-inner">
+            <div class="cierre-monogram-block">
+              <img
+                class="cierre-monogram-img"
+                src="assets/logo-modula-3d-studio.jpg"
+                alt="Modula 3D Studio"
+                width="104"
+                height="104"
+                loading="lazy"
+              >
+              <span class="cierre-monogram-kicker">MODULA 3D STUDIO</span>
             </div>
 
-            <div class="cierre-hero-copy" id="cierre-hero-copy">
-              <div class="cierre-top-group">
-                <!-- 1. Primer texto (Máxima jerarquía visual + aparición interactiva palabra por palabra + regla viva) -->
-                <div class="cierre-mask">
-                  <h2 class="cierre-q1" id="cierre-q1">¿Tienes un proyecto?</h2>
-                </div>
-                <div class="cierre-q1-rule-wrap" id="cierre-q1-rule-wrap" aria-hidden="true">
-                  <span class="cierre-q1-rule-fill" id="cierre-q1-rule-fill"></span>
-                </div>
+            <h2 class="cierre-monumental-title" data-split-lines>Del modelo aprobado al mueble instalado.</h2>
+            <p class="cierre-monumental-copy">Diseño 3D, ingeniería digital y mobiliario a medida. El render no decora: es el mismo modelo que corta, etiqueta y maquina.</p>
 
-                <!-- 2. Segundo texto (Etiquetas interactivas escalonadas) -->
-                <p class="cierre-q2" id="cierre-q2" aria-label="Residencial, retail o de hostelería">
-                  <span class="cierre-chip" id="cierre-sec-0">Residencial,</span>
-                  <span class="cierre-chip" id="cierre-sec-1">retail</span>
-                  <span class="cierre-chip-join" id="cierre-sec-2">o de</span>
-                  <span class="cierre-chip" id="cierre-sec-3">hostelería</span>
-                </p>
-              </div>
-
-              <div class="cierre-bottom-group">
-                <!-- 3. Encabezado intermedio (en grande) -->
-                <div class="cierre-mid-wrap" id="cierre-mid-wrap">
-                  <span class="cierre-mid-rule" id="cierre-mid-rule" aria-hidden="true"></span>
-                  <h3 class="cierre-mid-heading">Escríbenos con:</h3>
-                </div>
-
-                <!-- 4. Elementos dinámicos con transición sucesiva (tarjeta interactiva 4 pasos) -->
-                <div class="cierre-rotator-block" id="cierre-rotator-block">
-                  <div class="cierre-rotator-edge" id="cierre-rotator-edge" aria-hidden="true"></div>
-                  <div class="cierre-rotator-head">
-                    <span class="cierre-step-badge" id="cierre-step-badge">PASO 01 / 04</span>
-                    <div class="cierre-dyn-dots" aria-hidden="true">
-                      <span id="cierre-dot-0"><i id="cierre-prog-0"></i></span>
-                      <span id="cierre-dot-1"><i id="cierre-prog-1"></i></span>
-                      <span id="cierre-dot-2"><i id="cierre-prog-2"></i></span>
-                      <span id="cierre-dot-3"><i id="cierre-prog-3"></i></span>
-                    </div>
-                  </div>
-                  <div class="cierre-rotator" id="cierre-rotator" aria-live="polite">
-                    <div class="cierre-dyn-item" id="cierre-dyn-0" data-step="0"><b>01</b><span>Tipo de mueble o espacio</span></div>
-                    <div class="cierre-dyn-item" id="cierre-dyn-1" data-step="1"><b>02</b><span>Ciudad</span></div>
-                    <div class="cierre-dyn-item" id="cierre-dyn-2" data-step="2"><b>03</b><span>Medidas, planos o foto del lugar</span></div>
-                    <div class="cierre-dyn-item" id="cierre-dyn-3" data-step="3"><b>04</b><span>Fecha objetivo</span></div>
-                  </div>
-                </div>
-
-                <!-- 5. Cierre / Botón con acento verde WhatsApp en esquina + firma Modula -->
-                <div class="cierre-cta-row">
-                  <div class="cierre-cta-shell" id="cierre-cta-shell">
-                    <span class="cierre-wa-ring" id="cierre-wa-ring" aria-hidden="true"></span>
-                    <span class="cierre-wa-beacon" id="cierre-wa-beacon" aria-hidden="true"></span>
-                    <a class="btn btn-solid btn-cierre-hero btn-wa" id="cierre-cta" href="https://wa.me/525525081651" target="_blank" rel="noopener" data-magnetic="0.2" data-cursor="COTIZAR">
-                      <span class="cierre-wa-corner" aria-hidden="true"></span>
-                      <span class="cierre-wa-badge" aria-hidden="true">
-                        <svg viewBox="0 0 32 32" focusable="false">
-                          <path d="M16.01 4C9.39 4 4 9.38 4 16c0 2.11.55 4.17 1.6 5.99L4 28l6.17-1.61A11.94 11.94 0 0 0 16.01 28C22.62 28 28 22.62 28 16S22.62 4 16.01 4zm6.96 16.92c-.29.82-1.71 1.56-2.37 1.66-.61.09-1.39.13-2.24-.14-.52-.17-1.19-.39-2.05-.76-3.61-1.56-5.96-5.2-6.14-5.44-.18-.24-1.47-1.96-1.47-3.74 0-1.78.93-2.66 1.26-3.02.33-.36.72-.45.96-.45.24 0 .48 0 .69.01.22.01.52-.08.81.62.29.71 1 2.45 1.09 2.63.09.18.15.39.03.63-.12.24-.18.39-.36.6-.18.21-.38.47-.54.63-.18.18-.37.38-.16.74.21.36.94 1.55 2.02 2.51 1.39 1.24 2.56 1.62 2.92 1.8.36.18.57.15.78-.09.21-.24.9-1.05 1.14-1.41.24-.36.48-.3.81-.18.33.12 2.1.99 2.46 1.17.36.18.6.27.69.42.09.15.09.87-.2 1.69z"/>
-                        </svg>
-                      </span>
-                      <span>Cotizar por WhatsApp</span>
-                      <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                        <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="square"/>
-                      </svg>
-                      <span class="cierre-cta-sheen" id="cierre-cta-sheen" aria-hidden="true"></span>
-                    </a>
-                  </div>
-
-                  <div class="cierre-brand-close" id="cierre-brand-close">
-                    <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-                    <div class="cierre-brand-close-meta">
-                      <strong>MODULA 3D STUDIO</strong>
-                      <p class="cierre-meta">
-                        <a href="https://www.instagram.com/modula_3d/" target="_blank" rel="noopener">@modula_3d</a> · CDMX y Estado de México
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div class="cierre-monumental-actions">
+              <a class="btn btn-solid btn-wa" href="https://wa.me/525525081651" target="_blank" rel="noopener" data-magnetic="0.2" data-cursor="COTIZAR">
+                <svg class="btn-wa-mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 2.5a7.5 7.5 0 0 0-6.44 11.35L2.5 17.5l3.78-1A7.5 7.5 0 1 0 10 2.5Z"/>
+                  <path d="M7.7 7.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.6 1.4c.1.2 0 .4-.1.6l-.4.4c-.1.1-.1.3 0 .5.4.7 1 1.3 1.7 1.7.2.1.4.1.5 0l.4-.4c.2-.1.4-.2.6-.1l1.4.6c.3.1.4.3.4.5v.5c0 .2 0 .5-.4.7-.5.3-1.4.4-2.5-.1-1.4-.6-2.8-2-3.4-3.4-.5-1.1-.4-2-.1-2.5Z"/>
+                </svg>
+                <span>Cotizar por WhatsApp</span>
+                <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="square"/>
+                </svg>
+              </a>
+              <a class="btn btn-line" href="#hero" data-magnetic="0.16" data-cursor="INICIO">
+                <span>Volver al recorrido</span>
+              </a>
             </div>
+
+            <p class="cierre-meta">
+              <a href="https://www.instagram.com/modula_3d/" target="_blank" rel="noopener">@modula_3d</a> · CDMX y Estado de México
+            </p>
           </div>
         </section>
       </main>
@@ -1302,6 +1182,6 @@
   <script src="vendor/DrawSVGPlugin.min.js"></script>
   <script src="vendor/ScrollToPlugin.min.js"></script>
   <script src="vendor/CustomEase.min.js"></script>
-  <script type="module" src="main.js?v=20261229-8"></script>
+  <script type="module" src="main.js?v=20261229-9"></script>
 </body>
 </html>
