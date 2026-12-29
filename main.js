@@ -284,6 +284,7 @@ function initBriefComposer() {
    7. MASTER GSAP + SCROLLSMOOTHER + 3D + SEAM CHOREOGRAPHY
    ============================================================ */
 function initFilm() {
+  // Keep secondary hardware-macro clip playing cleanly when scrolled into view
   const video = document.getElementById("film-corredera");
   if (!video) return;
   video.muted = true;
@@ -545,6 +546,10 @@ async function boot() {
 
   // Fallback & reduced-motion completion state
   if (reduceMotion || !window.gsap || !window.ScrollTrigger) {
+    const cinemaFrame = document.getElementById("film-cinema-frame");
+    if (cinemaFrame) {
+      cinemaFrame.innerHTML = `<video class="film-scrub-video" controls playsinline muted loop preload="metadata" poster="assets/modula-proceso-cocina-poster.jpg" width="1920" height="1080"><source src="assets/modula-proceso-cocina-16x9.mp4" type="video/mp4"></video>`;
+    }
     if (svgWrap) svgWrap.style.opacity = "0";
     applyPlanoVisualState(2);
     plano3D?.setProgress(1);
@@ -992,6 +997,214 @@ async function boot() {
         compareApi.setAutoSplit(val);
       },
     });
+  }
+
+  /* ------------------------------------------------------------
+     ACT 7B: SCROLL-SCRUBBED IMMERSIVE CINEMA (WEBP CANVAS SEQUENCE)
+     - 223 crisp WebP frames (12fps @ 1280x720) rendered to <canvas>
+     - Progressive keyframe-first preload + damped 60fps rAF lerp
+     - Desktop: GSAP pinned full-viewport runway (+=340%)
+     - Mobile: native CSS sticky runway driven by ScrollTrigger
+     ------------------------------------------------------------ */
+  const scrubRunway = document.getElementById("film-scroll-runway");
+  const scrubCanvas = document.getElementById("film-proceso-canvas");
+  if (scrubRunway && scrubCanvas) {
+    const ctx = scrubCanvas.getContext("2d", { alpha: false });
+    const scrubFill = document.getElementById("film-scrub-fill");
+    const chapterIdxEl = document.getElementById("film-chapter-idx");
+    const chapterNameEl = document.getElementById("film-chapter-name");
+    const chapterPctEl = document.getElementById("film-chapter-pct");
+    const scrollCueEl = document.getElementById("film-scroll-cue");
+    const chapterBtns = [...document.querySelectorAll("#film-chapters .film-chapter-btn")];
+
+    const TOTAL_FRAMES = 223;
+    const DURATION_SEC = 18.6;
+    const frameSrc = (i) => `assets/proceso-frames/f-${String(i + 1).padStart(3, "0")}.webp`;
+
+    const chapters = [
+      { start: 0, end: 3.0, name: "Elevación 2D" },
+      { start: 3.0, end: 6.2, name: "Despiece 3D" },
+      { start: 6.2, end: 9.0, name: "Maquinado CNC" },
+      { start: 9.0, end: 12.2, name: "Ensamble y herrajes" },
+      { start: 12.2, end: 15.6, name: "Cocina en su espacio" },
+      { start: 15.6, end: 18.6, name: "Modula 3D Studio" },
+    ];
+
+    const frames = new Array(TOTAL_FRAMES).fill(null);
+    const loading = new Uint8Array(TOTAL_FRAMES);
+
+    let targetFrame = 0;
+    let currentFrame = 0;
+    let lastDrawnIndex = -1;
+    let rafId = 0;
+    let activeChapter = -1;
+
+    const findNearestLoaded = (idx) => {
+      if (frames[idx]) return idx;
+      for (let d = 1; d < TOTAL_FRAMES; d += 1) {
+        if (idx - d >= 0 && frames[idx - d]) return idx - d;
+        if (idx + d < TOTAL_FRAMES && frames[idx + d]) return idx + d;
+      }
+      return -1;
+    };
+
+    const drawFrame = (idx, force = false) => {
+      if (!ctx) return;
+      const clampedIdx = Math.max(0, Math.min(TOTAL_FRAMES - 1, Math.round(idx)));
+      const drawIdx = findNearestLoaded(clampedIdx);
+      if (drawIdx < 0) return;
+      if (drawIdx === lastDrawnIndex && !force) return;
+      const img = frames[drawIdx];
+      if (!img) return;
+      ctx.drawImage(img, 0, 0, scrubCanvas.width, scrubCanvas.height);
+      lastDrawnIndex = drawIdx;
+      scrubCanvas.dataset.frame = String(drawIdx + 1);
+    };
+
+    // Priority concurrency-capped loader (keyframes first, then full sequence)
+    const loadQueue = [];
+    let inFlight = 0;
+    const MAX_CONCURRENT = 6;
+
+    const enqueueFrame = (idx, highPriority = false) => {
+      if (idx < 0 || idx >= TOTAL_FRAMES || frames[idx] || loading[idx]) return;
+      loading[idx] = 1;
+      if (highPriority) loadQueue.unshift(idx);
+      else loadQueue.push(idx);
+      pumpQueue();
+    };
+
+    const pumpQueue = () => {
+      while (inFlight < MAX_CONCURRENT && loadQueue.length > 0) {
+        const idx = loadQueue.shift();
+        inFlight += 1;
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => {
+          frames[idx] = img;
+          inFlight -= 1;
+          const desired = Math.round(currentFrame);
+          if (idx === desired || lastDrawnIndex < 0 || Math.abs(idx - desired) < Math.abs(lastDrawnIndex - desired)) {
+            drawFrame(desired, true);
+          }
+          pumpQueue();
+        };
+        img.onerror = () => {
+          inFlight -= 1;
+          pumpQueue();
+        };
+        img.src = frameSrc(idx);
+      }
+    };
+
+    // Pass 1: Frame 0 immediately + every 8th keyframe across the entire film
+    enqueueFrame(0, true);
+    for (let i = 8; i < TOTAL_FRAMES; i += 8) enqueueFrame(i, false);
+    enqueueFrame(TOTAL_FRAMES - 1, false);
+
+    // Pass 2: Fill all remaining intermediate frames once browser is idle or section approaches
+    let fullPreloadStarted = false;
+    const startFullPreload = () => {
+      if (fullPreloadStarted) return;
+      fullPreloadStarted = true;
+      for (let step = 4; step >= 1; step = Math.floor(step / 2)) {
+        for (let i = 0; i < TOTAL_FRAMES; i += step) enqueueFrame(i, false);
+      }
+    };
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(startFullPreload, { timeout: 1200 });
+    } else {
+      window.setTimeout(startFullPreload, 400);
+    }
+
+    const updateHud = (progress) => {
+      const clamped = Math.max(0, Math.min(1, progress));
+      const t = clamped * DURATION_SEC;
+
+      if (scrubFill) scrubFill.style.transform = `scaleX(${clamped.toFixed(4)})`;
+      if (chapterPctEl) chapterPctEl.textContent = `${String(Math.round(clamped * 100)).padStart(2, "0")}%`;
+      if (scrollCueEl) scrollCueEl.classList.toggle("is-hidden", clamped > 0.04);
+
+      let idx = chapters.length - 1;
+      for (let i = 0; i < chapters.length; i += 1) {
+        if (t < chapters[i].end) {
+          idx = i;
+          break;
+        }
+      }
+      if (idx !== activeChapter) {
+        activeChapter = idx;
+        if (chapterIdxEl) chapterIdxEl.textContent = `${String(idx + 1).padStart(2, "0")} / 06`;
+        if (chapterNameEl) chapterNameEl.textContent = chapters[idx].name;
+        chapterBtns.forEach((btn, i) => {
+          const on = i === idx;
+          btn.classList.toggle("is-active", on);
+          btn.setAttribute("aria-selected", String(on));
+        });
+      }
+    };
+
+    const tickScrub = () => {
+      const diff = targetFrame - currentFrame;
+      if (Math.abs(diff) < 0.08) {
+        currentFrame = targetFrame;
+        rafId = 0;
+      } else {
+        currentFrame += diff * 0.24;
+        rafId = window.requestAnimationFrame(tickScrub);
+      }
+      const rounded = Math.round(currentFrame);
+      if (!frames[rounded]) enqueueFrame(rounded, true);
+      drawFrame(rounded);
+    };
+
+    const scheduleScrub = (progress) => {
+      startFullPreload();
+      const clamped = Math.max(0, Math.min(1, progress));
+      targetFrame = clamped * (TOTAL_FRAMES - 1);
+      updateHud(clamped);
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(tickScrub);
+      }
+    };
+
+    const filmST = ScrollTrigger.create(
+      isDesktop
+        ? {
+            trigger: scrubRunway,
+            start: "top top",
+            end: "+=340%",
+            pin: "#film-scroll-pin",
+            anticipatePin: 1,
+            scrub: true,
+            onUpdate: (self) => scheduleScrub(self.progress),
+          }
+        : {
+            trigger: scrubRunway,
+            start: "top top+=76",
+            end: "bottom bottom",
+            scrub: true,
+            onUpdate: (self) => scheduleScrub(self.progress),
+          }
+    );
+
+    // Clickable chapter buttons scroll smoothly to that scene in the film
+    chapterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sec = Number(btn.dataset.filmTime || 0);
+        const targetProgress = Math.max(0, Math.min(1, sec / DURATION_SEC));
+        const targetY = filmST.start + (filmST.end - filmST.start) * targetProgress;
+        if (smoother) {
+          smoother.scrollTo(targetY, true);
+        } else if (window.ScrollToPlugin) {
+          gsap.to(window, { scrollTo: { y: targetY }, duration: 0.85, ease: "power3.out" });
+        } else {
+          window.scrollTo({ top: targetY, behavior: "smooth" });
+        }
+      });
+    });
+
+    updateHud(0);
   }
 
   /* ------------------------------------------------------------

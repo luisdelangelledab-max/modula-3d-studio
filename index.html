@@ -768,41 +768,105 @@
         </section>
 
         <!-- ============================================================
-             ACT 7B: VIDEO HTML — MACRO DE CORREDERA
+             ACT 7B: RECORRIDO INMERSIVO CON SCROLL (VIDEO HTML) + MACRO
              ============================================================ -->
-        <section class="film" id="video" data-theme="dark">
-          <div class="film-head">
-            <div class="section-mark light">
-              <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-              <span>VIDEO HTML</span>
+        <section class="film film-immersive" id="video" data-theme="dark">
+          <!-- Scroll-scrubbed full-viewport immersive stage -->
+          <div class="film-scrub-runway" id="film-scroll-runway">
+            <div class="film-scrub-pin" id="film-scroll-pin">
+              <div class="film-hud-top">
+                <div class="section-mark light">
+                  <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+                  <span>RECORRIDO INMERSIVO · VIDEO HTML</span>
+                </div>
+                <div class="film-hud-readout" aria-live="polite">
+                  <span class="film-hud-idx" id="film-chapter-idx">01 / 06</span>
+                  <span class="film-hud-name" id="film-chapter-name">Elevación 2D</span>
+                  <span class="film-hud-pct" id="film-chapter-pct">00%</span>
+                </div>
+              </div>
+
+              <div class="film-cinema-frame" id="film-cinema-frame" data-cursor="SCROLL">
+                <canvas
+                  id="film-proceso-canvas"
+                  class="film-scrub-canvas"
+                  width="1280"
+                  height="720"
+                  role="img"
+                  aria-label="Recorrido inmersivo del plano 2D al despiece 3D, maquinado CNC, herrajes y cocina terminada"
+                ></canvas>
+                <noscript>
+                  <video controls playsinline muted loop poster="assets/modula-proceso-cocina-poster.jpg" width="1920" height="1080">
+                    <source src="assets/modula-proceso-cocina-16x9.mp4" type="video/mp4">
+                  </video>
+                </noscript>
+                <div class="film-scroll-cue" id="film-scroll-cue" aria-hidden="true">
+                  <span>Desliza para recorrer el proceso</span>
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M10 4v12M5 11l5 5 5-5" stroke-linecap="square"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="film-hud-bottom">
+                <div class="film-scrub-rail" aria-hidden="true">
+                  <i id="film-scrub-fill"></i>
+                </div>
+                <div class="film-chapters" id="film-chapters" role="tablist" aria-label="Capítulos del recorrido inmersivo">
+                  <button type="button" class="film-chapter-btn is-active" data-film-chapter="0" data-film-time="1.2" role="tab" aria-selected="true"><span>01</span> Elevación 2D</button>
+                  <button type="button" class="film-chapter-btn" data-film-chapter="1" data-film-time="4.4" role="tab" aria-selected="false"><span>02</span> Despiece 3D</button>
+                  <button type="button" class="film-chapter-btn" data-film-chapter="2" data-film-time="7.4" role="tab" aria-selected="false"><span>03</span> Maquinado CNC</button>
+                  <button type="button" class="film-chapter-btn" data-film-chapter="3" data-film-time="10.5" role="tab" aria-selected="false"><span>04</span> Herrajes</button>
+                  <button type="button" class="film-chapter-btn" data-film-chapter="4" data-film-time="14.0" role="tab" aria-selected="false"><span>05</span> Cocina final</button>
+                  <button type="button" class="film-chapter-btn" data-film-chapter="5" data-film-time="17.2" role="tab" aria-selected="false"><span>06</span> Modula 3D</button>
+                </div>
+                <div class="film-hud-foot">
+                  <p class="film-hud-note"><span class="seal">CONCEPTO</span> Secuencia generada en HTML sincronizada con el scroll. No es foto de obra instalada.</p>
+                  <p class="film-links">
+                    <a href="assets/modula-proceso-cocina-16x9.mp4" target="_blank" rel="noopener">Abrir MP4 1080p</a>
+                    <a href="https://luisdelangelledab-max.github.io/modula-3d-studio/assets/modula-proceso-cocina-16x9.mp4" target="_blank" rel="noopener">Enlace directo</a>
+                  </p>
+                </div>
+              </div>
             </div>
-            <h2>El herraje, en movimiento.</h2>
-            <p>Primera prueba de video generado en HTML: macro conceptual de corredera. No es foto de obra instalada.</p>
           </div>
-          <figure class="film-stage">
-            <video
-              id="film-corredera"
-              controls
-              playsinline
-              muted
-              loop
-              preload="metadata"
-              poster="assets/macro-corredera-video.jpg"
-              width="1920"
-              height="1080"
-            >
-              <source src="assets/macro-corredera-16x9.mp4" type="video/mp4">
-              Tu navegador no reproduce este video. <a href="assets/macro-corredera-16x9.mp4">Descargar el MP4</a>.
-            </video>
-            <figcaption>
-              <span class="seal">CONCEPTO</span>
-              <strong>Corredera.</strong> El cajón que cierra solo.
-            </figcaption>
-            <p class="film-links">
-              <a href="assets/macro-corredera-16x9.mp4" target="_blank" rel="noopener">Abrir el video MP4</a>
-              <a href="https://luisdelangelledab-max.github.io/modula-3d-studio/assets/macro-corredera-16x9.mp4" target="_blank" rel="noopener">Enlace directo del video</a>
-            </p>
-          </figure>
+
+          <!-- Preserved hardware-macro video showcase -->
+          <div class="film-archive">
+            <div class="film-head">
+              <div class="section-mark light">
+                <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+                <span>VIDEO HTML · DETALLE</span>
+              </div>
+              <h2>El herraje, en movimiento.</h2>
+              <p>Primera prueba de video generado en HTML: macro conceptual de corredera. No es foto de obra instalada.</p>
+            </div>
+
+            <figure class="film-stage film-stage-secondary">
+              <video
+                id="film-corredera"
+                controls
+                playsinline
+                muted
+                loop
+                preload="metadata"
+                poster="assets/macro-corredera-video.jpg"
+                width="1920"
+                height="1080"
+              >
+                <source src="assets/macro-corredera-16x9.mp4" type="video/mp4">
+                Tu navegador no reproduce este video. <a href="assets/macro-corredera-16x9.mp4">Descargar el MP4</a>.
+              </video>
+              <figcaption>
+                <span class="seal">CONCEPTO</span>
+                <strong>Corredera.</strong> El cajón que cierra solo.
+              </figcaption>
+              <p class="film-links">
+                <a href="assets/macro-corredera-16x9.mp4" target="_blank" rel="noopener">Abrir el video MP4</a>
+                <a href="https://luisdelangelledab-max.github.io/modula-3d-studio/assets/macro-corredera-16x9.mp4" target="_blank" rel="noopener">Enlace directo del video</a>
+              </p>
+            </figure>
+          </div>
         </section>
 
         <!-- SEAM 7: CNC Router Milling Path Sweep (Material -> Proceso CNC) -->
