@@ -1168,29 +1168,43 @@ async function boot() {
       }
     };
 
-    const filmST = ScrollTrigger.create(
-      isDesktop
-        ? {
-            trigger: scrubRunway,
-            start: "top top",
-            end: "+=340%",
-            pin: "#film-scroll-pin",
-            anticipatePin: 1,
-            scrub: true,
-            onUpdate: (self) => scheduleScrub(self.progress),
-          }
-        : {
-            trigger: scrubRunway,
-            start: "top top+=76",
-            end: "bottom bottom",
-            scrub: true,
-            onUpdate: (self) => scheduleScrub(self.progress),
-          }
-    );
+    let filmST = null;
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 961px)", () => {
+      filmST = ScrollTrigger.create({
+        trigger: scrubRunway,
+        start: "top top",
+        end: "+=340%",
+        pin: "#film-scroll-pin",
+        anticipatePin: 1,
+        scrub: true,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => scheduleScrub(self.progress),
+      });
+      return () => {
+        filmST?.kill();
+        filmST = null;
+      };
+    });
+    mm.add("(max-width: 960px)", () => {
+      filmST = ScrollTrigger.create({
+        trigger: scrubRunway,
+        start: "top top+=76",
+        end: "bottom bottom",
+        scrub: true,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => scheduleScrub(self.progress),
+      });
+      return () => {
+        filmST?.kill();
+        filmST = null;
+      };
+    });
 
     // Clickable chapter buttons scroll smoothly to that scene in the film
     chapterBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (!filmST) return;
         const sec = Number(btn.dataset.filmTime || 0);
         const targetProgress = Math.max(0, Math.min(1, sec / DURATION_SEC));
         const targetY = filmST.start + (filmST.end - filmST.start) * targetProgress;

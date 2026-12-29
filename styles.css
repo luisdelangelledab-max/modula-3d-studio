@@ -1979,12 +1979,14 @@ p {
 
 .film-scrub-pin {
   position: relative;
-  min-height: 100vh;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
-  padding: calc(var(--header-h) + 20px) var(--gutter) 24px;
+  gap: 10px;
+  padding: calc(var(--header-h) + 12px) var(--gutter) 16px;
   max-width: 1520px;
   margin: 0 auto;
 }
@@ -2025,13 +2027,16 @@ p {
 
 .film-cinema-frame {
   position: relative;
-  width: min(100%, calc((100vh - var(--header-h) - 210px) * 16 / 9));
+  flex: 1 1 auto;
+  min-height: 0;
+  width: min(100%, calc((100vh - var(--header-h) - 188px) * 16 / 9));
+  max-height: calc(100vh - var(--header-h) - 188px);
   aspect-ratio: 16 / 9;
   margin: 0 auto;
   border-radius: var(--r-md);
   overflow: hidden;
   border: 1px solid rgba(200, 168, 124, 0.3);
-  background: #1b1d20;
+  background: #1b1d20 url("assets/proceso-frames/f-001.webp") center / cover no-repeat;
   box-shadow: 0 32px 84px rgba(0, 0, 0, 0.5);
 }
 
