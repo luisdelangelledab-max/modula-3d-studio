@@ -896,9 +896,9 @@ p {
 
 .scrub-word {
   display: inline-block;
-  opacity: calc(0.16 + 0.84 * var(--word-progress, 1));
-  transform: translateY(calc((1 - var(--word-progress, 1)) * 0.14em));
-  filter: blur(calc((1 - var(--word-progress, 1)) * 5px));
+  opacity: calc(0.14 + 0.86 * var(--word-progress, 1));
+  transform: translateY(calc((1 - var(--word-progress, 1)) * 0.18em));
+  filter: blur(calc((1 - var(--word-progress, 1)) * 6px));
   will-change: opacity, transform, filter;
 }
 

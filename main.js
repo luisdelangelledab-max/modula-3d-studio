@@ -544,9 +544,7 @@ async function boot() {
     });
   }
 
-  const TITLE_REVEAL_DURATION = 1.28;
-  const TITLE_LINE_STAGGER = 0.14;
-  const TITLE_EASE = "power3.out";
+  const HERO_TITLE_DURATION = 1.45;
 
   // Accessible full-screen closing video + synchronized 16s progressive text sequence
   const cierreSection = document.getElementById("cierre");
@@ -569,7 +567,7 @@ async function boot() {
       cierreDots.forEach((dot, i) => dot?.classList.toggle("is-on", i === activeDot));
     };
 
-    const buildCierreTimeline = (titleTargets) => {
+    const buildCierreTimeline = (titleWords) => {
       const tl = gsap.timeline({
         paused: true,
         onUpdate: () => {
@@ -579,6 +577,7 @@ async function boot() {
       // Initial hidden state at t=0 (ZERO logo, text, or button in second 0)
       tl.set(
         [
+          "#cierre-q1",
           "#cierre-q2",
           "#cierre-mid-wrap",
           "#cierre-dyn-0",
@@ -591,15 +590,22 @@ async function boot() {
         { opacity: 0 },
         0
       );
-      tl.set(titleTargets, { yPercent: 100, opacity: 0 }, 0);
       tl.set("#cierre-mid-rule", { scaleX: 0 }, 0);
 
-      // 1. Primer texto (1.1s): "¿Tienes un proyecto?"
-      tl.to(
-        titleTargets,
-        { yPercent: 0, opacity: 1, duration: 0.95, stagger: 0.1, ease: "power4.out" },
-        1.1
-      );
+      // 1. Primer texto (1.1s): "¿Tienes un proyecto?" con el mismo enfoque palabra por palabra
+      tl.set("#cierre-q1", { opacity: 1 }, 1.1);
+      if (titleWords.length) {
+        const q1State = { p: 0 };
+        const applyQ1 = () => {
+          const count = titleWords.length;
+          titleWords.forEach((word, idx) => {
+            const local = Math.max(0, Math.min(1, q1State.p * (count + 1.4) - idx * 0.92));
+            word.style.setProperty("--word-progress", local.toFixed(3));
+          });
+        };
+        applyQ1();
+        tl.to(q1State, { p: 1, duration: 1.25, ease: "power2.out", onUpdate: applyQ1 }, 1.1);
+      }
 
       // 2. Segundo texto (2.8s): "Residencial, retail o de hostelería"
       tl.fromTo("#cierre-q2", { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.9, ease: "power4.out" }, 2.8);
@@ -631,24 +637,9 @@ async function boot() {
 
     if (!reduceMotion && window.gsap) {
       const cierreQ1 = document.getElementById("cierre-q1");
-      if (cierreQ1 && window.SplitText) {
-        document.fonts.ready.then(() => {
-          SplitText.create(cierreQ1, {
-            type: "lines",
-            mask: "lines",
-            autoSplit: true,
-            onSplit(self) {
-              const prevTime = cierreTl ? cierreTl.time() : 0;
-              cierreTl?.kill();
-              cierreTl = buildCierreTimeline(self.lines);
-              cierreTl.time(prevTime, false);
-              if (cierreFallbackPlaying) cierreTl.play();
-              return cierreTl;
-            },
-          });
-        });
-      } else if (cierreQ1) {
-        cierreTl = buildCierreTimeline([cierreQ1]);
+      if (cierreQ1) {
+        const q1Words = prepareWordScrub(cierreQ1);
+        cierreTl = buildCierreTimeline(q1Words);
       }
     }
 
@@ -873,33 +864,8 @@ async function boot() {
   }
 
   /* ------------------------------------------------------------
-     ACT 2: MANIFIESTO — SCROLL-SCRUBBED WORD REVEAL (TITLE FIRST)
+     ACT 2: MANIFIESTO — HANDLED BY UNIFIED WORD-SCRUB TITLE ENGINE BELOW
      ------------------------------------------------------------ */
-  const manifestoEl = document.getElementById("manifesto-line");
-  const manifestoFollowers = [...document.querySelectorAll("#manifiesto .section-mark, #manifiesto .manifesto-foot")];
-  const scrubWords = prepareWordScrub(manifestoEl);
-  if (scrubWords.length) {
-    let manifestoFollowersRevealed = false;
-    if (manifestoFollowers.length) gsap.set(manifestoFollowers, { autoAlpha: 0 });
-    ScrollTrigger.create({
-      trigger: ".manifesto",
-      start: "top 86%",
-      end: "center 34%",
-      scrub: 0.45,
-      onUpdate: (self) => {
-        const count = scrubWords.length;
-        const p = self.progress;
-        scrubWords.forEach((word, idx) => {
-          const local = Math.max(0, Math.min(1, p * (count + 1.4) - idx * 0.92));
-          word.style.setProperty("--word-progress", local.toFixed(3));
-        });
-        if (!manifestoFollowersRevealed && p >= 0.16 && manifestoFollowers.length) {
-          manifestoFollowersRevealed = true;
-          gsap.to(manifestoFollowers, { autoAlpha: 1, duration: 0.55, stagger: 0.08, ease: "power2.out" });
-        }
-      },
-    });
-  }
 
   /* ------------------------------------------------------------
      SEAM 2: ARCHITECTURAL RULER LASER SWEEP (Manifiesto -> Plano)
@@ -1040,7 +1006,7 @@ async function boot() {
   }
 
   /* ------------------------------------------------------------
-     EDITORIAL LINE REVEALS (SplitText) & IMAGE CLIP REVEALS
+     UNIFIED WORD-SCRUB BLUR-TO-FOCUS TITLE REVEALS & IMAGE CLIP REVEALS
      ------------------------------------------------------------ */
   function whenLoaderGone(cb) {
     if (!loader || loader.hidden || loader.style.display === "none") {
@@ -1059,6 +1025,7 @@ async function boot() {
   function titleFollowers(heading) {
     const block =
       heading.closest(".hero-copy") ||
+      heading.closest(".manifesto-inner") ||
       heading.closest(".plano-copy") ||
       heading.closest(".acto-res-copy") ||
       heading.closest(".acto-retail-copy") ||
@@ -1071,109 +1038,99 @@ async function boot() {
       heading.closest(".cotizar-grid") ||
       heading.closest(".cierre-hero-copy");
     if (!block) return [];
-    const followers = [
+    const raw = [
       ...block.querySelectorAll(
-        ".hero-signature, .section-mark, p, .hero-actions, .zone, .plano-specs, .plano-badges, .res-counter-bar, .tipo-list, .retail-bars, .aliados-deliverables, .cadena-hud, .realidad-lede, .material-text, .cnc-progress-wrap, .cotizar-right, .cierre-cta-row"
+        ".hero-signature, .section-mark, .manifesto-foot, p, .hero-actions, .zone, .plano-specs, .plano-badges, .res-counter-bar, .tipo-list, .retail-bars, .aliados-deliverables, .cadena-hud, .realidad-lede, .material-text, .cnc-progress-wrap, .cotizar-right, .cierre-cta-row"
       ),
     ].filter((el) => el !== heading && !heading.contains(el));
     if (heading.closest("#plano")) {
       const planoHeadEls = document.querySelectorAll("#plano .plano-head .section-mark, #plano .plano-phase-pills");
-      planoHeadEls.forEach((el) => followers.unshift(el));
+      planoHeadEls.forEach((el) => raw.unshift(el));
     }
     if (heading.closest("#cadena")) {
       const etapas = document.getElementById("etapas");
-      if (etapas) followers.push(etapas);
+      if (etapas) raw.push(etapas);
     }
     if (heading.closest("#cnc")) {
       const track = document.getElementById("cnc-track");
-      if (track) followers.push(track);
+      if (track) raw.push(track);
     }
-    return followers;
+    return raw.filter((el, idx, arr) => arr.indexOf(el) === idx && !arr.some((other) => other !== el && other.contains(el)));
   }
 
-  function playTitleReveal(heading, lines) {
+  function initScrollWordTitle(heading) {
+    const words = prepareWordScrub(heading);
+    if (!words.length) return;
     const followers = titleFollowers(heading);
-    const alreadyRevealed = heading.dataset.revealed === "1";
-    if (!alreadyRevealed && followers.length) gsap.set(followers, { autoAlpha: 0 });
-    const tl = gsap.timeline({
-      scrollTrigger:
-        heading.id === "hero-title"
-          ? undefined
-          : { trigger: heading, start: "top 86%", once: true },
-      onComplete: () => {
-        heading.dataset.revealed = "1";
-      },
-    });
-    if (alreadyRevealed) {
-      gsap.set(lines, { yPercent: 0, opacity: 1 });
-      if (followers.length) gsap.set(followers, { autoAlpha: 1 });
-      return tl;
-    }
-    tl.from(lines, {
-      yPercent: 100,
-      opacity: 0,
-      duration: TITLE_REVEAL_DURATION,
-      stagger: TITLE_LINE_STAGGER,
-      ease: TITLE_EASE,
-    });
-    if (followers.length) {
-      tl.to(followers, { autoAlpha: 1, duration: 0.52, stagger: 0.06, ease: "power2.out" }, 0.62);
-    }
-    return tl;
-  }
 
-  function splitHeading(heading) {
-    SplitText.create(heading, {
-      type: "lines",
-      mask: "lines",
-      autoSplit: true,
-      onSplit(self) {
-        return playTitleReveal(heading, self.lines);
+    const applyWords = (p) => {
+      const count = words.length;
+      words.forEach((word, idx) => {
+        const local = Math.max(0, Math.min(1, p * (count + 1.4) - idx * 0.92));
+        word.style.setProperty("--word-progress", local.toFixed(3));
+      });
+    };
+
+    const setFollowersAlpha = (alpha) => {
+      const op = alpha.toFixed(3);
+      const vis = alpha > 0.01 ? "visible" : "hidden";
+      followers.forEach((el) => {
+        el.style.opacity = op;
+        el.style.visibility = vis;
+      });
+    };
+
+    if (heading.id === "hero-title") {
+      applyWords(0);
+      if (followers.length) setFollowersAlpha(0);
+      const state = { p: 0 };
+      whenLoaderGone(() => {
+        gsap.to(state, {
+          p: 1,
+          duration: HERO_TITLE_DURATION,
+          ease: "power2.out",
+          onUpdate: () => applyWords(state.p),
+        });
+        if (followers.length) {
+          gsap.to(followers, {
+            autoAlpha: 1,
+            duration: 0.55,
+            stagger: 0.08,
+            ease: "power2.out",
+            delay: 0.72,
+          });
+        }
+      });
+      return;
+    }
+
+    applyWords(0);
+    if (followers.length) setFollowersAlpha(0);
+
+    const triggerEl = heading.id === "manifesto-line" ? heading.closest(".manifesto") || heading : heading;
+    ScrollTrigger.create({
+      trigger: triggerEl,
+      start: "top 92%",
+      end: "top 44%",
+      scrub: 0.55,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        const p = self.progress;
+        // Words focus progressively across 0..0.82 of scroll discovery
+        applyWords(Math.min(1, p / 0.82));
+        // Kicker, body, chips and CTA follow cleanly after title leads (0.58..1.0)
+        if (followers.length) {
+          setFollowersAlpha(Math.max(0, Math.min(1, (p - 0.58) / 0.42)));
+        }
       },
     });
   }
 
   document.fonts.ready.then(() => {
-    if (window.SplitText) {
-      document.querySelectorAll("[data-split-lines]").forEach((heading) => {
-        if (heading.id === "hero-title") {
-          const followers = titleFollowers(heading);
-          if (followers.length) gsap.set(followers, { autoAlpha: 0 });
-          gsap.set(heading, { autoAlpha: 0 });
-          whenLoaderGone(() => {
-            gsap.set(heading, { autoAlpha: 1 });
-            splitHeading(heading);
-            ScrollTrigger.refresh();
-          });
-          return;
-        }
-        splitHeading(heading);
-      });
-    } else {
-      document.querySelectorAll("[data-split-lines]").forEach((heading) => {
-        const followers = titleFollowers(heading);
-        if (followers.length) gsap.set(followers, { autoAlpha: 0 });
-        const run = () => {
-          const tl = gsap.timeline({
-            scrollTrigger:
-              heading.id === "hero-title"
-                ? undefined
-                : { trigger: heading, start: "top 86%", once: true },
-          });
-          tl.from(heading, {
-            yPercent: 18,
-            opacity: 0,
-            duration: TITLE_REVEAL_DURATION,
-            ease: TITLE_EASE,
-          });
-          if (followers.length) {
-            tl.to(followers, { autoAlpha: 1, duration: 0.52, stagger: 0.06, ease: "power2.out" }, 0.62);
-          }
-        };
-        if (heading.id === "hero-title") whenLoaderGone(run);
-        else run();
-      });
-    }
+    document.querySelectorAll("[data-split-lines], [data-word-scrub]").forEach((heading) => {
+      initScrollWordTitle(heading);
+    });
+    ScrollTrigger.sort();
     ScrollTrigger.refresh();
   });
 
