@@ -15,10 +15,11 @@
   --texto: #43464b;
   --texto-light: #d7d2ca;
   --wa-green: #25d366;
-  --type-h1: clamp(40px, 5.8vw, 80px);
-  --type-h2: clamp(28px, 4vw, 52px);
-  --type-h3: clamp(20px, 2vw, 26px);
-  --type-body: clamp(16px, 1.35vw, 18px);
+  --wa-green-ink: #1b8f4b;
+  --type-h1: clamp(38px, 5.8vw, 80px);
+  --type-h2: clamp(27px, 3.9vw, 52px);
+  --type-h3: clamp(19px, 1.9vw, 25px);
+  --type-body: clamp(15px, 1.2vw, 17px);
 
   /* Spacing & motion tokens (4px grid + Emil Kowalski curves) */
   --header-h: 76px;
@@ -545,6 +546,7 @@ p {
 .plano-copy p,
 .acto p,
 .material-text p,
+.film-head p,
 .cotizar-lead,
 .cierre p,
 .realidad-lede {
@@ -596,21 +598,36 @@ p {
 }
 
 .btn-wa {
-  border-color: color-mix(in srgb, var(--champan-claro) 42%, var(--wa-green));
+  border-color: color-mix(in srgb, var(--champan-claro) 52%, var(--wa-green-ink));
+  box-shadow: inset 3px 0 0 var(--wa-green-ink);
+}
+
+.btn-wa-mark {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: var(--wa-green-ink);
+  transition: color 220ms var(--ease-out), transform 220ms var(--ease-out);
 }
 
 .btn-wa .btn-icon {
-  color: var(--wa-green);
+  color: currentColor;
+  transition: transform 220ms var(--ease-out), color 220ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .btn-wa:hover {
-    border-color: var(--wa-green);
+    border-color: var(--wa-green-ink);
+    box-shadow: inset 3px 0 0 var(--wa-green), 0 0 0 1px color-mix(in srgb, var(--wa-green) 24%, transparent);
   }
 
   .btn-solid.btn-wa:hover {
     background: var(--marfil);
-    border-color: var(--wa-green);
+    border-color: var(--wa-green-ink);
+  }
+
+  .btn-wa:hover .btn-icon {
+    color: var(--wa-green-ink);
   }
 }
 
@@ -869,11 +886,11 @@ p {
 
 .manifesto-line {
   margin: 0 0 44px;
-  font-size: clamp(30px, 4.4vw, 60px);
-  line-height: 1.02;
+  font-size: var(--type-h2);
+  line-height: 1.04;
   font-weight: 600;
-  letter-spacing: -0.03em;
-  max-width: 15ch;
+  letter-spacing: -0.025em;
+  max-width: 16ch;
   color: var(--tinta);
 }
 
@@ -914,7 +931,8 @@ p {
 
 .principle strong {
   display: block;
-  font-size: 15px;
+  font-size: clamp(18px, 1.55vw, 21px);
+  line-height: 1.25;
   font-weight: 600;
   margin-bottom: 6px;
 }
@@ -1688,7 +1706,8 @@ p {
 
 .etapa-content strong {
   display: block;
-  font-size: clamp(17px, 1.6vw, 20px);
+  font-size: clamp(19px, 1.75vw, 22px);
+  line-height: 1.2;
   font-weight: 600;
   color: var(--champan-claro);
   margin-bottom: 4px;
@@ -2556,7 +2575,8 @@ html.reduce .film-scroll-cue {
 
 .pasos strong {
   display: block;
-  font-size: 16px;
+  font-size: clamp(18px, 1.55vw, 21px);
+  line-height: 1.25;
   font-weight: 600;
   margin-bottom: 4px;
 }
@@ -2617,8 +2637,13 @@ html.reduce .film-scroll-cue {
 .brief-cta {
   width: 100%;
   background: var(--grafito);
-  border-color: color-mix(in srgb, var(--grafito) 55%, var(--wa-green));
+  border-color: color-mix(in srgb, var(--grafito) 58%, var(--wa-green));
+  box-shadow: inset 3px 0 0 var(--wa-green);
   color: var(--champan-claro);
+}
+
+.brief-cta .btn-wa-mark {
+  color: var(--wa-green);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2626,7 +2651,12 @@ html.reduce .film-scroll-cue {
   .brief-cta.btn-wa:hover {
     background: var(--grafito-deep);
     border-color: var(--wa-green);
+    box-shadow: inset 3px 0 0 var(--wa-green), 0 0 0 1px color-mix(in srgb, var(--wa-green) 28%, transparent);
     color: var(--marfil);
+  }
+
+  .brief-cta.btn-wa:hover .btn-icon {
+    color: var(--wa-green);
   }
 }
 
@@ -2684,21 +2714,8 @@ html.reduce .film-scroll-cue {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
-}
-
-.cierre-brand-lock {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.cierre-brand-label {
-  font-size: 12px;
-  letter-spacing: 0.26em;
-  color: var(--champan-claro);
-  font-weight: 500;
 }
 
 .cierre-film-controls {
@@ -2749,36 +2766,104 @@ html.reduce .film-scroll-cue {
 }
 
 .cierre-hero-copy {
-  max-width: 780px;
+  max-width: 860px;
   margin-top: auto;
+  margin-bottom: auto;
 }
 
-.cierre-headline {
+.cierre-mask {
+  overflow: hidden;
+}
+
+.cierre-q1 {
   font-size: var(--type-h2);
-  line-height: 1.05;
-  max-width: 16ch;
+  line-height: 1.06;
+  max-width: 18ch;
   color: var(--marfil);
-  margin-bottom: 22px;
+  margin: 0 0 clamp(22px, 3.6vh, 36px);
 }
 
-.cierre-brief {
-  max-width: 48ch;
-  font-size: clamp(16px, 1.45vw, 20px);
-  line-height: 1.55;
-  color: rgba(244, 239, 232, 0.9);
-  margin-bottom: 32px;
+.cierre-mid-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
 }
 
-.cierre-brief strong {
-  color: var(--champan-claro);
+.cierre-mid-rule {
+  width: 36px;
+  height: 2px;
+  background: var(--champan-claro);
+  transform-origin: left center;
+}
+
+.cierre-mid-heading {
+  font-size: var(--type-h3);
+  line-height: 1.15;
   font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--champan-claro);
+  margin: 0;
+}
+
+.cierre-rotator-block {
+  margin-bottom: clamp(28px, 4.2vh, 44px);
+}
+
+.cierre-rotator {
+  position: relative;
+  min-height: 48px;
+  overflow: hidden;
+}
+
+.cierre-dyn-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: var(--type-body);
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--marfil);
+}
+
+.cierre-dyn-item b {
+  flex: 0 0 auto;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  padding: 4px 8px;
+  border: 1px solid rgba(227, 201, 166, 0.55);
+  border-radius: 2px;
+  color: var(--champan-claro);
+  font-weight: 500;
+}
+
+.cierre-dyn-dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cierre-dyn-dots span {
+  width: 26px;
+  height: 2px;
+  background: rgba(221, 214, 204, 0.24);
+  transition: background-color 280ms var(--ease-out), width 280ms var(--ease-out);
+}
+
+.cierre-dyn-dots span.is-on {
+  width: 44px;
+  background: var(--champan-claro);
 }
 
 .cierre-cta-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 20px 28px;
+  gap: 20px 30px;
 }
 
 .btn-cierre-hero {
@@ -2788,9 +2873,28 @@ html.reduce .film-scroll-cue {
   font-weight: 600;
 }
 
+.cierre-brand-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cierre-brand-close-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cierre-brand-close-meta strong {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: var(--marfil);
+  font-weight: 600;
+}
+
 .cierre-meta {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   color: var(--champan-claro);
 }
@@ -2931,7 +3035,7 @@ html.reduce .film-scroll-cue {
   }
 
   .acto-res-copy h2 {
-    font-size: clamp(22px, 6vw, 30px);
+    font-size: clamp(24px, 6vw, 30px);
     margin-bottom: 6px;
   }
 
@@ -3051,26 +3155,36 @@ html.reduce .film-scroll-cue {
     padding-bottom: 44px;
   }
 
-  .cierre-headline {
-    font-size: clamp(26px, 7.2vw, 36px);
+  .cierre-q1 {
+    font-size: clamp(25px, 6.4vw, 34px);
     max-width: none;
+    margin-bottom: 20px;
+  }
+
+  .cierre-mid-heading {
+    font-size: clamp(19px, 4.8vw, 22px);
+  }
+
+  .cierre-rotator {
+    min-height: 54px;
+  }
+
+  .cierre-dyn-item {
+    font-size: 16px;
+    align-items: flex-start;
   }
 
   h1 {
-    font-size: clamp(34px, 9vw, 48px);
+    font-size: clamp(34px, 8.8vw, 48px);
   }
 
-  h2 {
-    font-size: clamp(24px, 6.4vw, 34px);
-  }
-
+  h2,
   .manifesto-line {
-    font-size: clamp(26px, 7vw, 38px);
+    font-size: clamp(25px, 6.4vw, 34px);
   }
 
-  .cierre-brief {
-    font-size: 15px;
-    margin-bottom: 24px;
+  h3 {
+    font-size: clamp(19px, 4.8vw, 22px);
   }
 
   .btn-cierre-hero {
@@ -3090,6 +3204,19 @@ html.reduce .film-scroll-cue {
   }
 
   .scrub-word {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .cierre-rotator {
+    min-height: auto;
+    display: grid;
+    gap: 8px;
+  }
+
+  .cierre-dyn-item {
+    position: relative !important;
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;

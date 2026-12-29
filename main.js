@@ -544,7 +544,11 @@ async function boot() {
     });
   }
 
-  // Accessible full-screen closing video controller (web-video-codigo embed pattern)
+  const TITLE_REVEAL_DURATION = 1.28;
+  const TITLE_LINE_STAGGER = 0.14;
+  const TITLE_EASE = "power3.out";
+
+  // Accessible full-screen closing video + synchronized 16s progressive text sequence
   const cierreSection = document.getElementById("cierre");
   const cierreVideo = document.getElementById("cierre-video");
   const cierrePlayBtn = document.getElementById("cierre-play-btn");
@@ -552,34 +556,162 @@ async function boot() {
 
   if (cierreSection && cierreVideo && cierrePlayBtn) {
     let userPausedCierre = false;
+    let cierreInView = false;
+    let cierreRaf = 0;
+    let cierreFallbackPlaying = false;
 
-    const syncStageLabel = () => {
-      if (!cierreStageText) return;
+    // Build paused 16s GSAP master choreography synced 1:1 to cierreVideo.currentTime
+    let cierreTl = null;
+    const cierreDots = [0, 1, 2, 3].map((i) => document.getElementById(`cierre-dot-${i}`));
+
+    const updateCierreDots = (t) => {
+      const activeDot = t < 6.0 ? -1 : t < 7.8 ? 0 : t < 9.6 ? 1 : t < 11.4 ? 2 : 3;
+      cierreDots.forEach((dot, i) => dot?.classList.toggle("is-on", i === activeDot));
+    };
+
+    const buildCierreTimeline = (titleTargets) => {
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          if (cierreFallbackPlaying) updateCierreDots(tl.time());
+        },
+      });
+      // Initial hidden state at t=0 (ZERO logo, text, or button in second 0)
+      tl.set(
+        [
+          "#cierre-q2",
+          "#cierre-mid-wrap",
+          "#cierre-dyn-0",
+          "#cierre-dyn-1",
+          "#cierre-dyn-2",
+          "#cierre-dyn-3",
+          "#cierre-cta",
+          "#cierre-brand-close",
+        ],
+        { opacity: 0 },
+        0
+      );
+      tl.set(titleTargets, { yPercent: 100, opacity: 0 }, 0);
+      tl.set("#cierre-mid-rule", { scaleX: 0 }, 0);
+
+      // 1. Primer texto (1.1s): "¿Tienes un proyecto?"
+      tl.to(
+        titleTargets,
+        { yPercent: 0, opacity: 1, duration: 0.95, stagger: 0.1, ease: "power4.out" },
+        1.1
+      );
+
+      // 2. Segundo texto (2.8s): "Residencial, retail o de hostelería"
+      tl.fromTo("#cierre-q2", { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.9, ease: "power4.out" }, 2.8);
+
+      // 3. Encabezado intermedio en grande (4.6s): "Escríbenos con:"
+      tl.fromTo("#cierre-mid-wrap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.85, ease: "power3.out" }, 4.6);
+      tl.to("#cierre-mid-rule", { scaleX: 1, duration: 0.75, ease: "power3.out" }, 4.8);
+
+      // 4. Elementos dinámicos con transición sucesiva (6.0s -> 12.6s)
+      tl.fromTo("#cierre-dyn-0", { opacity: 0, y: 30, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.65, ease: "power3.out" }, 6.0);
+      tl.to("#cierre-dyn-0", { opacity: 0, y: -28, filter: "blur(6px)", duration: 0.5, ease: "power2.in" }, 7.45);
+
+      tl.fromTo("#cierre-dyn-1", { opacity: 0, y: 30, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.65, ease: "power3.out" }, 7.8);
+      tl.to("#cierre-dyn-1", { opacity: 0, y: -28, filter: "blur(6px)", duration: 0.5, ease: "power2.in" }, 9.25);
+
+      tl.fromTo("#cierre-dyn-2", { opacity: 0, y: 30, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.65, ease: "power3.out" }, 9.6);
+      tl.to("#cierre-dyn-2", { opacity: 0, y: -28, filter: "blur(6px)", duration: 0.5, ease: "power2.in" }, 11.05);
+
+      tl.fromTo("#cierre-dyn-3", { opacity: 0, y: 30, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.65, ease: "power3.out" }, 11.4);
+
+      // 5. Cierre / Botón "Cotizar por WhatsApp" + firma Modula al final (12.8s & 13.45s)
+      tl.fromTo("#cierre-cta", { opacity: 0, y: 20, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "power3.out" }, 12.8);
+      tl.fromTo("#cierre-brand-close", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, 13.45);
+      tl.to({}, { duration: 1.8 }, 14.2);
+
+      tl.time(0, false);
+      return tl;
+    };
+
+    if (!reduceMotion && window.gsap) {
+      const cierreQ1 = document.getElementById("cierre-q1");
+      if (cierreQ1 && window.SplitText) {
+        document.fonts.ready.then(() => {
+          SplitText.create(cierreQ1, {
+            type: "lines",
+            mask: "lines",
+            autoSplit: true,
+            onSplit(self) {
+              const prevTime = cierreTl ? cierreTl.time() : 0;
+              cierreTl?.kill();
+              cierreTl = buildCierreTimeline(self.lines);
+              cierreTl.time(prevTime, false);
+              if (cierreFallbackPlaying) cierreTl.play();
+              return cierreTl;
+            },
+          });
+        });
+      } else if (cierreQ1) {
+        cierreTl = buildCierreTimeline([cierreQ1]);
+      }
+    }
+
+    const syncFromVideoTime = () => {
       const t = cierreVideo.currentTime || 0;
-      if (t < 2.0) cierreStageText.textContent = "PLANO AS-BUILT · CA 1";
-      else if (t < 3.7) cierreStageText.textContent = "ELEVACIONES · CA 3 / CA 7";
-      else if (t < 5.5) cierreStageText.textContent = "MODELO 3D · CA 13 → CA 11";
-      else if (t < 7.5) cierreStageText.textContent = "RENDER APROBADO";
-      else cierreStageText.textContent = "OBRA EN VIDA REAL";
+      if (cierreTl && !cierreFallbackPlaying) cierreTl.time(Math.min(15.99, t), false);
+
+      if (cierreStageText) {
+        if (t < 2.9) cierreStageText.textContent = "PLANO AS-BUILT · CA 1";
+        else if (t < 5.5) cierreStageText.textContent = "ELEVACIONES · CA 3 / CA 7";
+        else if (t < 8.4) cierreStageText.textContent = "MODELO 3D · CA 13 → CA 11";
+        else if (t < 11.5) cierreStageText.textContent = "RENDER APROBADO";
+        else cierreStageText.textContent = "OBRA EN VIDA REAL";
+      }
+
+      if (!cierreFallbackPlaying) updateCierreDots(t);
+
+      if (cierreInView && !cierreVideo.paused) {
+        cierreRaf = window.requestAnimationFrame(syncFromVideoTime);
+      } else {
+        cierreRaf = 0;
+      }
+    };
+
+    const startSyncLoop = () => {
+      if (!cierreRaf) cierreRaf = window.requestAnimationFrame(syncFromVideoTime);
+    };
+
+    const stopSyncLoop = () => {
+      if (cierreRaf) {
+        window.cancelAnimationFrame(cierreRaf);
+        cierreRaf = 0;
+      }
     };
 
     const playCierre = () => {
       cierreVideo
         .play()
         .then(() => {
+          cierreFallbackPlaying = false;
           cierrePlayBtn.textContent = "Pausar";
           cierrePlayBtn.setAttribute("aria-pressed", "true");
+          startSyncLoop();
         })
-        .catch(() => {});
+        .catch(() => {
+          if (cierreTl && !reduceMotion) {
+            cierreFallbackPlaying = true;
+            cierreTl.play();
+          }
+        });
     };
 
     const pauseCierre = () => {
       cierreVideo.pause();
       cierrePlayBtn.textContent = "Reproducir";
       cierrePlayBtn.setAttribute("aria-pressed", "false");
+      stopSyncLoop();
+      if (!cierreFallbackPlaying) syncFromVideoTime();
     };
 
-    cierreVideo.addEventListener("timeupdate", syncStageLabel);
+    cierreVideo.addEventListener("timeupdate", () => {
+      if (!cierreRaf) syncFromVideoTime();
+    });
 
     cierrePlayBtn.addEventListener("click", () => {
       if (cierreVideo.paused) {
@@ -595,7 +727,9 @@ async function boot() {
       new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
+            cierreInView = entry.isIntersecting;
             if (entry.isIntersecting && !reduceMotion && !userPausedCierre) {
+              if (cierreVideo.currentTime > 15.2) cierreVideo.currentTime = 0;
               playCierre();
             } else {
               pauseCierre();
@@ -739,16 +873,19 @@ async function boot() {
   }
 
   /* ------------------------------------------------------------
-     ACT 2: MANIFIESTO — SCROLL-SCRUBBED WORD REVEAL
+     ACT 2: MANIFIESTO — SCROLL-SCRUBBED WORD REVEAL (TITLE FIRST)
      ------------------------------------------------------------ */
   const manifestoEl = document.getElementById("manifesto-line");
+  const manifestoFollowers = [...document.querySelectorAll("#manifiesto .section-mark, #manifiesto .manifesto-foot")];
   const scrubWords = prepareWordScrub(manifestoEl);
   if (scrubWords.length) {
+    let manifestoFollowersRevealed = false;
+    if (manifestoFollowers.length) gsap.set(manifestoFollowers, { autoAlpha: 0 });
     ScrollTrigger.create({
       trigger: ".manifesto",
-      start: "top 78%",
-      end: "center 32%",
-      scrub: 0.4,
+      start: "top 86%",
+      end: "center 34%",
+      scrub: 0.45,
       onUpdate: (self) => {
         const count = scrubWords.length;
         const p = self.progress;
@@ -756,6 +893,10 @@ async function boot() {
           const local = Math.max(0, Math.min(1, p * (count + 1.4) - idx * 0.92));
           word.style.setProperty("--word-progress", local.toFixed(3));
         });
+        if (!manifestoFollowersRevealed && p >= 0.16 && manifestoFollowers.length) {
+          manifestoFollowersRevealed = true;
+          gsap.to(manifestoFollowers, { autoAlpha: 1, duration: 0.55, stagger: 0.08, ease: "power2.out" });
+        }
       },
     });
   }
@@ -901,9 +1042,6 @@ async function boot() {
   /* ------------------------------------------------------------
      EDITORIAL LINE REVEALS (SplitText) & IMAGE CLIP REVEALS
      ------------------------------------------------------------ */
-  const TITLE_REVEAL_DURATION = 1.08;
-  const TITLE_LINE_STAGGER = 0.11;
-
   function whenLoaderGone(cb) {
     if (!loader || loader.hidden || loader.style.display === "none") {
       cb();
@@ -933,9 +1071,15 @@ async function boot() {
       heading.closest(".cotizar-grid") ||
       heading.closest(".cierre-hero-copy");
     if (!block) return [];
-    const followers = [...block.querySelectorAll("p, .hero-actions, .zone, .plano-specs, .plano-badges, .res-counter-bar, .tipo-list, .retail-bars, .aliados-deliverables, .cadena-hud, .realidad-lede, .material-text, .cnc-progress-wrap, .cotizar-right, .cierre-cta-row")].filter(
-      (el) => el !== heading && !heading.contains(el)
-    );
+    const followers = [
+      ...block.querySelectorAll(
+        ".hero-signature, .section-mark, p, .hero-actions, .zone, .plano-specs, .plano-badges, .res-counter-bar, .tipo-list, .retail-bars, .aliados-deliverables, .cadena-hud, .realidad-lede, .material-text, .cnc-progress-wrap, .cotizar-right, .cierre-cta-row"
+      ),
+    ].filter((el) => el !== heading && !heading.contains(el));
+    if (heading.closest("#plano")) {
+      const planoHeadEls = document.querySelectorAll("#plano .plano-head .section-mark, #plano .plano-phase-pills");
+      planoHeadEls.forEach((el) => followers.unshift(el));
+    }
     if (heading.closest("#cadena")) {
       const etapas = document.getElementById("etapas");
       if (etapas) followers.push(etapas);
@@ -949,22 +1093,31 @@ async function boot() {
 
   function playTitleReveal(heading, lines) {
     const followers = titleFollowers(heading);
-    if (followers.length) gsap.set(followers, { autoAlpha: 0 });
+    const alreadyRevealed = heading.dataset.revealed === "1";
+    if (!alreadyRevealed && followers.length) gsap.set(followers, { autoAlpha: 0 });
     const tl = gsap.timeline({
       scrollTrigger:
         heading.id === "hero-title"
           ? undefined
-          : { trigger: heading, start: "top 94%", once: true },
+          : { trigger: heading, start: "top 86%", once: true },
+      onComplete: () => {
+        heading.dataset.revealed = "1";
+      },
     });
+    if (alreadyRevealed) {
+      gsap.set(lines, { yPercent: 0, opacity: 1 });
+      if (followers.length) gsap.set(followers, { autoAlpha: 1 });
+      return tl;
+    }
     tl.from(lines, {
       yPercent: 100,
       opacity: 0,
       duration: TITLE_REVEAL_DURATION,
       stagger: TITLE_LINE_STAGGER,
-      ease: "power4.out",
+      ease: TITLE_EASE,
     });
     if (followers.length) {
-      tl.to(followers, { autoAlpha: 1, duration: 0.42, stagger: 0.05, ease: "power2.out" }, 0.34);
+      tl.to(followers, { autoAlpha: 1, duration: 0.52, stagger: 0.06, ease: "power2.out" }, 0.62);
     }
     return tl;
   }
@@ -998,17 +1151,25 @@ async function boot() {
       });
     } else {
       document.querySelectorAll("[data-split-lines]").forEach((heading) => {
-        const run = () =>
-          gsap.from(heading, {
-            yPercent: 18,
-            opacity: 0,
-            duration: TITLE_REVEAL_DURATION,
-            ease: "power4.out",
+        const followers = titleFollowers(heading);
+        if (followers.length) gsap.set(followers, { autoAlpha: 0 });
+        const run = () => {
+          const tl = gsap.timeline({
             scrollTrigger:
               heading.id === "hero-title"
                 ? undefined
-                : { trigger: heading, start: "top 94%", once: true },
+                : { trigger: heading, start: "top 86%", once: true },
           });
+          tl.from(heading, {
+            yPercent: 18,
+            opacity: 0,
+            duration: TITLE_REVEAL_DURATION,
+            ease: TITLE_EASE,
+          });
+          if (followers.length) {
+            tl.to(followers, { autoAlpha: 1, duration: 0.52, stagger: 0.06, ease: "power2.out" }, 0.62);
+          }
+        };
         if (heading.id === "hero-title") whenLoaderGone(run);
         else run();
       });
