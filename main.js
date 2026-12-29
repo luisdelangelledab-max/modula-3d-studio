@@ -319,12 +319,15 @@ async function boot() {
   initFilm();
   const compareApi = initCompareSlider();
 
-  // Initialize 3D stages lazily (posters remain immediate for LCP)
-  const hero3D = await initHero3D({
-    canvas: document.getElementById("hero-canvas"),
-    stage: document.getElementById("hero-stage"),
-    reduceMotion,
-  });
+  // Initialize 3D stages lazily (skip desktop hero 3D monogram on mobile <=960px where vertical scroll-scrubbed video hero takes over)
+  const isDesktopViewport = window.innerWidth > 960;
+  const hero3D = isDesktopViewport
+    ? await initHero3D({
+        canvas: document.getElementById("hero-canvas"),
+        stage: document.getElementById("hero-stage"),
+        reduceMotion,
+      })
+    : null;
 
   const plano3D = await initPlano3D({
     canvas: document.getElementById("plano-canvas"),
@@ -546,11 +549,13 @@ async function boot() {
 
   const HERO_TITLE_DURATION = 1.45;
 
-  // Accessible full-screen closing video + synchronized 16s progressive text sequence
+  // Accessible full-screen closing video (responsive desktop 16:9 / mobile 9:16) + synchronized 16s progressive interactive sequence
   const cierreSection = document.getElementById("cierre");
   const cierreVideo = document.getElementById("cierre-video");
   const cierrePlayBtn = document.getElementById("cierre-play-btn");
   const cierreStageText = document.getElementById("cierre-stage-text");
+  const cierreStepBadge = document.getElementById("cierre-step-badge");
+  const cierreMedia = cierreSection?.querySelector(".cierre-media");
 
   if (cierreSection && cierreVideo && cierrePlayBtn) {
     let userPausedCierre = false;
@@ -558,42 +563,112 @@ async function boot() {
     let cierreRaf = 0;
     let cierreFallbackPlaying = false;
 
+    // Responsive native 9:16 mobile vertical video & poster switching
+    const mobileVideoMq = window.matchMedia("(max-width: 768px)");
+    const CIERRE_SOURCES = {
+      desktop: {
+        src: "assets/cierre-depa-hero.mp4?v=20261229-4",
+        poster: "assets/cierre-depa-poster.webp?v=20261229-4",
+        width: 1280,
+        height: 720,
+      },
+      mobile: {
+        src: "assets/cierre-depa-hero-mobile.mp4?v=20261229-8",
+        poster: "assets/cierre-depa-poster-mobile.webp?v=20261229-8",
+        width: 720,
+        height: 1280,
+      },
+    };
+    let activeCierreProfile = "";
+
+    const applyCierreVideoProfile = (isMobile) => {
+      const nextKey = isMobile ? "mobile" : "desktop";
+      if (activeCierreProfile === nextKey) return;
+      activeCierreProfile = nextKey;
+      const cfg = CIERRE_SOURCES[nextKey];
+      const wasPlaying = !cierreVideo.paused;
+      const resumeAt = cierreVideo.currentTime || 0;
+
+      cierreVideo.setAttribute("poster", cfg.poster);
+      cierreVideo.setAttribute("width", String(cfg.width));
+      cierreVideo.setAttribute("height", String(cfg.height));
+      if (cierreMedia) {
+        cierreMedia.style.backgroundImage = `url('${cfg.poster}')`;
+      }
+
+      const sourceEl = cierreVideo.querySelector("source");
+      if (sourceEl && sourceEl.getAttribute("src") !== cfg.src) {
+        sourceEl.setAttribute("src", cfg.src);
+        cierreVideo.load();
+        if (resumeAt > 0.1) {
+          cierreVideo.addEventListener(
+            "loadedmetadata",
+            () => {
+              try {
+                cierreVideo.currentTime = Math.min(resumeAt, Math.max(0, (cierreVideo.duration || 16) - 0.1));
+              } catch {}
+              if (wasPlaying && cierreInView && !reduceMotion && !userPausedCierre) {
+                cierreVideo.play().catch(() => {});
+              }
+            },
+            { once: true }
+          );
+        } else if (wasPlaying && cierreInView && !reduceMotion && !userPausedCierre) {
+          cierreVideo.play().catch(() => {});
+        }
+      }
+    };
+
+    applyCierreVideoProfile(mobileVideoMq.matches);
+    mobileVideoMq.addEventListener?.("change", (ev) => applyCierreVideoProfile(ev.matches));
+
     // Build paused 16s GSAP master choreography synced 1:1 to cierreVideo.currentTime
     let cierreTl = null;
     const cierreDots = [0, 1, 2, 3].map((i) => document.getElementById(`cierre-dot-${i}`));
 
-    const updateCierreDots = (t) => {
+    const updateCierreStepUI = (t) => {
       const activeDot = t < 6.0 ? -1 : t < 7.8 ? 0 : t < 9.6 ? 1 : t < 11.4 ? 2 : 3;
       cierreDots.forEach((dot, i) => dot?.classList.toggle("is-on", i === activeDot));
+      if (cierreStepBadge) {
+        const stepNum = Math.max(1, activeDot + 1);
+        cierreStepBadge.textContent = `PASO 0${stepNum} / 04`;
+      }
     };
 
     const buildCierreTimeline = (titleWords) => {
       const tl = gsap.timeline({
         paused: true,
         onUpdate: () => {
-          if (cierreFallbackPlaying) updateCierreDots(tl.time());
+          if (cierreFallbackPlaying) updateCierreStepUI(tl.time());
         },
       });
-      // Initial hidden state at t=0 (ZERO logo, text, or button in second 0)
+      // Initial hidden state at t=0 (ZERO logo, full text, or button in second 0)
       tl.set(
         [
           "#cierre-q1",
-          "#cierre-q2",
+          "#cierre-q1-rule-wrap",
+          "#cierre-sec-0",
+          "#cierre-sec-1",
+          "#cierre-sec-2",
+          "#cierre-sec-3",
           "#cierre-mid-wrap",
+          "#cierre-rotator-block",
           "#cierre-dyn-0",
           "#cierre-dyn-1",
           "#cierre-dyn-2",
           "#cierre-dyn-3",
-          "#cierre-cta",
+          "#cierre-cta-shell",
           "#cierre-brand-close",
         ],
         { opacity: 0 },
         0
       );
-      tl.set("#cierre-mid-rule", { scaleX: 0 }, 0);
+      tl.set("#cierre-q1-rule-fill", { scaleX: 0 }, 0);
+      tl.set("#cierre-mid-rule", { scaleY: 0 }, 0);
+      tl.set(["#cierre-prog-0", "#cierre-prog-1", "#cierre-prog-2", "#cierre-prog-3"], { scaleX: 0 }, 0);
 
-      // 1. Primer texto (1.1s): "¿Tienes un proyecto?" con el mismo enfoque palabra por palabra
-      tl.set("#cierre-q1", { opacity: 1 }, 1.1);
+      // 1. Primer texto (0.85s): "¿Tienes un proyecto?" — mayor jerarquía + enfoque palabra por palabra + regla viva
+      tl.set("#cierre-q1", { opacity: 1 }, 0.85);
       if (titleWords.length) {
         const q1State = { p: 0 };
         const applyQ1 = () => {
@@ -604,31 +679,56 @@ async function boot() {
           });
         };
         applyQ1();
-        tl.to(q1State, { p: 1, duration: 1.25, ease: "power2.out", onUpdate: applyQ1 }, 1.1);
+        tl.to(q1State, { p: 1, duration: 1.35, ease: "power2.out", onUpdate: applyQ1 }, 0.85);
       }
+      tl.to("#cierre-q1-rule-wrap", { opacity: 1, duration: 0.25 }, 1.65);
+      tl.to("#cierre-q1-rule-fill", { scaleX: 1, duration: 0.95, ease: "power3.inOut" }, 1.7);
 
-      // 2. Segundo texto (2.8s): "Residencial, retail o de hostelería"
-      tl.fromTo("#cierre-q2", { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.9, ease: "power4.out" }, 2.8);
+      // 2. Segundo texto (2.75s): "Residencial, retail o de hostelería" — chips interactivos escalonados
+      tl.fromTo("#cierre-sec-0", { opacity: 0, y: 18, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.52, ease: "back.out(1.4)" }, 2.75);
+      tl.fromTo("#cierre-sec-1", { opacity: 0, y: 18, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.52, ease: "back.out(1.4)" }, 3.12);
+      tl.fromTo("#cierre-sec-2", { opacity: 0, x: -8 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 3.46);
+      tl.fromTo("#cierre-sec-3", { opacity: 0, y: 18, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.4)" }, 3.68);
 
-      // 3. Encabezado intermedio en grande (4.6s): "Escríbenos con:"
-      tl.fromTo("#cierre-mid-wrap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.85, ease: "power3.out" }, 4.6);
-      tl.to("#cierre-mid-rule", { scaleX: 1, duration: 0.75, ease: "power3.out" }, 4.8);
+      // 3. Encabezado intermedio en grande (4.65s): "Escríbenos con:"
+      tl.fromTo("#cierre-mid-wrap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 4.65);
+      tl.to("#cierre-mid-rule", { scaleY: 1, duration: 0.65, ease: "power3.out" }, 4.8);
 
-      // 4. Elementos dinámicos con transición sucesiva (6.0s -> 12.6s)
-      tl.fromTo("#cierre-dyn-0", { opacity: 0, y: 30, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.65, ease: "power3.out" }, 6.0);
-      tl.to("#cierre-dyn-0", { opacity: 0, y: -28, filter: "blur(6px)", duration: 0.5, ease: "power2.in" }, 7.45);
+      // 4. Tarjeta interactiva con elementos dinámicos y progreso vivo (5.75s -> 12.6s)
+      tl.fromTo("#cierre-rotator-block", { opacity: 0, y: 22, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "power3.out" }, 5.65);
 
-      tl.fromTo("#cierre-dyn-1", { opacity: 0, y: 30, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.65, ease: "power3.out" }, 7.8);
-      tl.to("#cierre-dyn-1", { opacity: 0, y: -28, filter: "blur(6px)", duration: 0.5, ease: "power2.in" }, 9.25);
+      // Paso 01: Tipo de mueble o espacio
+      tl.fromTo("#cierre-dyn-0", { opacity: 0, y: 30, filter: "blur(5px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.55, ease: "power3.out" }, 6.0);
+      tl.to("#cierre-prog-0", { scaleX: 1, duration: 1.65, ease: "none" }, 6.05);
+      tl.to("#cierre-dyn-0", { opacity: 0, y: -26, filter: "blur(5px)", duration: 0.45, ease: "power2.in" }, 7.45);
 
-      tl.fromTo("#cierre-dyn-2", { opacity: 0, y: 30, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.65, ease: "power3.out" }, 9.6);
-      tl.to("#cierre-dyn-2", { opacity: 0, y: -28, filter: "blur(6px)", duration: 0.5, ease: "power2.in" }, 11.05);
+      // Paso 02: Ciudad
+      tl.fromTo("#cierre-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 7.8);
+      tl.fromTo("#cierre-dyn-1", { opacity: 0, y: 30, filter: "blur(5px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.55, ease: "power3.out" }, 7.8);
+      tl.to("#cierre-prog-1", { scaleX: 1, duration: 1.65, ease: "none" }, 7.85);
+      tl.to("#cierre-dyn-1", { opacity: 0, y: -26, filter: "blur(5px)", duration: 0.45, ease: "power2.in" }, 9.25);
 
-      tl.fromTo("#cierre-dyn-3", { opacity: 0, y: 30, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.65, ease: "power3.out" }, 11.4);
+      // Paso 03: Medidas, planos o foto del lugar
+      tl.fromTo("#cierre-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 9.6);
+      tl.fromTo("#cierre-dyn-2", { opacity: 0, y: 30, filter: "blur(5px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.55, ease: "power3.out" }, 9.6);
+      tl.to("#cierre-prog-2", { scaleX: 1, duration: 1.65, ease: "none" }, 9.65);
+      tl.to("#cierre-dyn-2", { opacity: 0, y: -26, filter: "blur(5px)", duration: 0.45, ease: "power2.in" }, 11.05);
 
-      // 5. Cierre / Botón "Cotizar por WhatsApp" + firma Modula al final (12.8s & 13.45s)
-      tl.fromTo("#cierre-cta", { opacity: 0, y: 20, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "power3.out" }, 12.8);
-      tl.fromTo("#cierre-brand-close", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, 13.45);
+      // Paso 04: Fecha objetivo
+      tl.fromTo("#cierre-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 11.4);
+      tl.fromTo("#cierre-dyn-3", { opacity: 0, y: 30, filter: "blur(5px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.55, ease: "power3.out" }, 11.4);
+      tl.to("#cierre-prog-3", { scaleX: 1, duration: 1.45, ease: "none" }, 11.45);
+
+      // 5. Cierre / Botón "Cotizar por WhatsApp" con esquina verde WhatsApp, pulso y destello (12.65s -> 16.0s)
+      tl.fromTo("#cierre-cta-shell", { opacity: 0, y: 24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.75, ease: "back.out(1.4)" }, 12.65);
+      tl.fromTo("#cierre-wa-ring", { scale: 1, opacity: 0.95 }, { scale: 2.6, opacity: 0, duration: 0.95, ease: "power2.out" }, 13.3);
+      tl.fromTo("#cierre-wa-ring", { scale: 1, opacity: 0.9 }, { scale: 2.6, opacity: 0, duration: 0.95, ease: "power2.out" }, 14.45);
+      tl.fromTo("#cierre-cta-sheen", { left: "-38%" }, { left: "135%", duration: 0.9, ease: "power2.inOut" }, 13.55);
+      tl.to("#cierre-cta-shell", { scale: 1.022, duration: 0.22, ease: "power2.out" }, 14.35);
+      tl.to("#cierre-cta-shell", { scale: 1, duration: 0.28, ease: "power2.inOut" }, 14.57);
+
+      // Firma Modula al final
+      tl.fromTo("#cierre-brand-close", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, 13.35);
       tl.to({}, { duration: 1.8 }, 14.2);
 
       tl.time(0, false);
@@ -649,13 +749,13 @@ async function boot() {
 
       if (cierreStageText) {
         if (t < 2.9) cierreStageText.textContent = "PLANO AS-BUILT · CA 1";
-        else if (t < 5.5) cierreStageText.textContent = "ELEVACIONES · CA 3 / CA 7";
+        else if (t < 5.5) cierreStageText.textContent = "ELEVACIONES · CA 7 / CA 3";
         else if (t < 8.4) cierreStageText.textContent = "MODELO 3D · CA 13 → CA 11";
         else if (t < 11.5) cierreStageText.textContent = "RENDER APROBADO";
         else cierreStageText.textContent = "OBRA EN VIDA REAL";
       }
 
-      if (!cierreFallbackPlaying) updateCierreDots(t);
+      if (!cierreFallbackPlaying) updateCierreStepUI(t);
 
       if (cierreInView && !cierreVideo.paused) {
         cierreRaf = window.requestAnimationFrame(syncFromVideoTime);
@@ -818,36 +918,268 @@ async function boot() {
   });
 
   /* ------------------------------------------------------------
-     ACT 1: HERO PARALLAX + 3D MONOGRAM SIGNATURE EXPLODE
+     ACT 1: HERO PARALLAX (DESKTOP) + SCROLL-SCRUBBED 9:16 VERTICAL VIDEO HERO (MOBILE)
      ------------------------------------------------------------ */
-  gsap.to(".hero-bg-photo", {
-    yPercent: 10,
-    scale: 1.06,
-    ease: "none",
-    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
-  });
+  if (isDesktop) {
+    gsap.to(".hero-bg-photo", {
+      yPercent: 10,
+      scale: 1.06,
+      ease: "none",
+      scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+    });
 
-  gsap.to(".plane-back", {
-    yPercent: 22,
-    ease: "none",
-    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
-  });
+    gsap.to(".plane-back", {
+      yPercent: 22,
+      ease: "none",
+      scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+    });
 
-  gsap.to(".plane-mid", {
-    yPercent: -16,
-    ease: "none",
-    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
-  });
+    gsap.to(".plane-mid", {
+      yPercent: -16,
+      ease: "none",
+      scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+    });
 
-  ScrollTrigger.create({
-    trigger: ".hero",
-    start: "top top",
-    end: "bottom top",
-    scrub: true,
-    onUpdate: (self) => {
-      hero3D?.setExplode(self.progress);
-    },
-  });
+    ScrollTrigger.create({
+      trigger: ".hero",
+      start: "top top",
+      end: "bottom top",
+      scrub: true,
+      onUpdate: (self) => {
+        hero3D?.setExplode(self.progress);
+      },
+    });
+  }
+
+  // Mobile-only (<=960px) scroll-scrubbed vertical 9:16 video hero + progressive interactive text sequence
+  const hmRunway = document.getElementById("hero-mobile-scrub");
+  const hmCanvas = document.getElementById("hero-mobile-canvas");
+  if (hmRunway && hmCanvas) {
+    const hmMm = gsap.matchMedia();
+    hmMm.add("(max-width: 960px)", () => {
+      const ctx = hmCanvas.getContext("2d", { alpha: false });
+      const hmStageText = document.getElementById("hm-stage-text");
+      const hmStepBadge = document.getElementById("hm-step-badge");
+      const hmRailFill = document.getElementById("hm-scroll-rail-fill");
+
+      const HM_TOTAL_FRAMES = 160;
+      const hmFrameSrc = (i) => `assets/hero-mobile-frames/f-${String(i + 1).padStart(3, "0")}.webp`;
+      const hmFrames = new Array(HM_TOTAL_FRAMES).fill(null);
+      const hmLoading = new Uint8Array(HM_TOTAL_FRAMES);
+
+      let targetFrame = 0;
+      let currentFrame = 0;
+      let lastDrawn = -1;
+      let rafId = 0;
+
+      const findNearest = (idx) => {
+        if (hmFrames[idx]) return idx;
+        for (let d = 1; d < HM_TOTAL_FRAMES; d += 1) {
+          if (idx - d >= 0 && hmFrames[idx - d]) return idx - d;
+          if (idx + d < HM_TOTAL_FRAMES && hmFrames[idx + d]) return idx + d;
+        }
+        return -1;
+      };
+
+      const drawHmFrame = (idx, force = false) => {
+        if (!ctx) return;
+        const clamped = Math.max(0, Math.min(HM_TOTAL_FRAMES - 1, Math.round(idx)));
+        const drawIdx = findNearest(clamped);
+        if (drawIdx < 0) return;
+        if (drawIdx === lastDrawn && !force) return;
+        const img = hmFrames[drawIdx];
+        if (!img) return;
+        ctx.drawImage(img, 0, 0, hmCanvas.width, hmCanvas.height);
+        lastDrawn = drawIdx;
+        hmCanvas.dataset.frame = String(drawIdx + 1);
+      };
+
+      const queue = [];
+      let inFlight = 0;
+      const MAX_INFLIGHT = 6;
+
+      const enqueue = (idx, urgent = false) => {
+        if (idx < 0 || idx >= HM_TOTAL_FRAMES || hmFrames[idx] || hmLoading[idx]) return;
+        hmLoading[idx] = 1;
+        if (urgent) queue.unshift(idx);
+        else queue.push(idx);
+        pump();
+      };
+
+      const pump = () => {
+        while (inFlight < MAX_INFLIGHT && queue.length > 0) {
+          const idx = queue.shift();
+          inFlight += 1;
+          const img = new Image();
+          img.decoding = "async";
+          img.onload = () => {
+            hmFrames[idx] = img;
+            inFlight -= 1;
+            const desired = Math.round(currentFrame);
+            if (idx === desired || lastDrawn < 0 || Math.abs(idx - desired) < Math.abs(lastDrawn - desired)) {
+              drawHmFrame(desired, true);
+            }
+            pump();
+          };
+          img.onerror = () => {
+            inFlight -= 1;
+            pump();
+          };
+          img.src = hmFrameSrc(idx);
+        }
+      };
+
+      // Priority pass: frame 0 immediately, then every 8th keyframe, then fill intermediate frames on idle
+      enqueue(0, true);
+      for (let i = 8; i < HM_TOTAL_FRAMES; i += 8) enqueue(i, false);
+      enqueue(HM_TOTAL_FRAMES - 1, false);
+
+      let fullStarted = false;
+      const startFull = () => {
+        if (fullStarted) return;
+        fullStarted = true;
+        for (let step = 4; step >= 1; step = Math.floor(step / 2)) {
+          for (let i = 0; i < HM_TOTAL_FRAMES; i += step) enqueue(i, false);
+        }
+      };
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(startFull, { timeout: 900 });
+      } else {
+        window.setTimeout(startFull, 300);
+      }
+
+      // Build paused 0..1 GSAP master timeline synced 1:1 to scroll progress
+      const hmTl = gsap.timeline({ paused: true });
+      hmTl.set(
+        [
+          "#hm-rule-wrap",
+          "#hm-sec-0",
+          "#hm-sec-1",
+          "#hm-sec-2",
+          "#hm-sec-3",
+          "#hm-mid-wrap",
+          "#hm-switcher",
+          "#hm-dyn-0",
+          "#hm-dyn-1",
+          "#hm-dyn-2",
+          "#hm-dyn-3",
+          "#hm-cta-shell",
+          "#hm-footer-meta",
+        ],
+        { opacity: 0 },
+        0
+      );
+      hmTl.set("#hm-rule-fill", { scaleX: 0 }, 0);
+      hmTl.set("#hm-mid-bar", { scaleY: 0 }, 0);
+      hmTl.set(["#hm-prog-0", "#hm-prog-1", "#hm-prog-2", "#hm-prog-3"], { scaleX: 0 }, 0);
+
+      // 1. Primer texto (0.00 -> 0.14): "¿Tienes un proyecto?" limpio sin recorte desde scroll 0 y con énfasis interactivo al avanzar
+      hmTl.fromTo("#hm-w1", { opacity: 1, y: 0 }, { opacity: 1, y: 0, duration: 0.04, ease: "none" }, 0);
+      hmTl.fromTo("#hm-w2", { opacity: 0.88, y: 0 }, { opacity: 1, y: 0, duration: 0.05, ease: "power2.out" }, 0);
+      hmTl.fromTo("#hm-w3", { opacity: 0.84, scale: 0.97, transformOrigin: "left center" }, { opacity: 1, scale: 1, duration: 0.08, ease: "power3.out" }, 0);
+      hmTl.to("#hm-rule-wrap", { opacity: 1, duration: 0.02 }, 0.025);
+      hmTl.to("#hm-rule-fill", { scaleX: 1, duration: 0.1, ease: "power2.inOut" }, 0.03);
+
+      // 2. Segundo texto (0.16 -> 0.30): "Residencial, retail o de hostelería" — chips interactivos
+      hmTl.fromTo("#hm-sec-0", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.045, ease: "back.out(1.4)" }, 0.16);
+      hmTl.fromTo("#hm-sec-1", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.045, ease: "back.out(1.4)" }, 0.195);
+      hmTl.fromTo("#hm-sec-2", { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.03, ease: "power2.out" }, 0.23);
+      hmTl.fromTo("#hm-sec-3", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.05, ease: "back.out(1.4)" }, 0.25);
+
+      // 3. Encabezado intermedio en grande (0.32 -> 0.40): "Escríbenos con:"
+      hmTl.fromTo("#hm-mid-wrap", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.065, ease: "power3.out" }, 0.32);
+      hmTl.to("#hm-mid-bar", { scaleY: 1, duration: 0.055, ease: "power3.out" }, 0.335);
+
+      // 4. Tarjeta dinámica 1 por 1 ligada al scroll (0.39 -> 0.85)
+      hmTl.fromTo("#hm-switcher", { opacity: 0, y: 18, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.055, ease: "power3.out" }, 0.385);
+
+      // 01: Tipo de mueble o espacio
+      hmTl.fromTo("#hm-dyn-0", { opacity: 0, y: 26, filter: "blur(4px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.04, ease: "power3.out" }, 0.41);
+      hmTl.to("#hm-prog-0", { scaleX: 1, duration: 0.105, ease: "none" }, 0.415);
+      hmTl.to("#hm-dyn-0", { opacity: 0, y: -22, filter: "blur(4px)", duration: 0.03, ease: "power2.in" }, 0.51);
+
+      // 02: Ciudad
+      hmTl.fromTo("#hm-dyn-1", { opacity: 0, y: 26, filter: "blur(4px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.04, ease: "power3.out" }, 0.53);
+      hmTl.to("#hm-prog-1", { scaleX: 1, duration: 0.105, ease: "none" }, 0.535);
+      hmTl.to("#hm-dyn-1", { opacity: 0, y: -22, filter: "blur(4px)", duration: 0.03, ease: "power2.in" }, 0.63);
+
+      // 03: Medidas, planos o foto del lugar
+      hmTl.fromTo("#hm-dyn-2", { opacity: 0, y: 26, filter: "blur(4px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.04, ease: "power3.out" }, 0.65);
+      hmTl.to("#hm-prog-2", { scaleX: 1, duration: 0.105, ease: "none" }, 0.655);
+      hmTl.to("#hm-dyn-2", { opacity: 0, y: -22, filter: "blur(4px)", duration: 0.03, ease: "power2.in" }, 0.75);
+
+      // 04: Fecha objetivo
+      hmTl.fromTo("#hm-dyn-3", { opacity: 0, y: 26, filter: "blur(4px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.04, ease: "power3.out" }, 0.77);
+      hmTl.to("#hm-prog-3", { scaleX: 1, duration: 0.09, ease: "none" }, 0.775);
+
+      // 5. Cierre / Botón WhatsApp con acento verde + pulso + destello (0.81 -> 1.00)
+      hmTl.fromTo("#hm-cta-shell", { opacity: 0, y: 20, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.065, ease: "back.out(1.4)" }, 0.81);
+      hmTl.fromTo("#hm-wa-ring", { scale: 1, opacity: 0.95 }, { scale: 2.6, opacity: 0, duration: 0.075, ease: "power2.out" }, 0.86);
+      hmTl.fromTo("#hm-cta-sheen", { left: "-38%" }, { left: "135%", duration: 0.075, ease: "power2.inOut" }, 0.875);
+      hmTl.fromTo("#hm-footer-meta", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.05, ease: "power2.out" }, 0.855);
+      hmTl.to({}, { duration: 0.06 }, 0.94);
+
+      const updateHmUI = (p) => {
+        const clamped = Math.max(0, Math.min(1, p));
+        hmTl.time(clamped, false);
+        if (hmRailFill) hmRailFill.style.transform = `scaleX(${clamped.toFixed(4)})`;
+
+        if (hmStageText) {
+          if (clamped < 0.18) hmStageText.textContent = "PLANO AS-BUILT · CA 1";
+          else if (clamped < 0.35) hmStageText.textContent = "ELEVACIONES · CA 7 / CA 3";
+          else if (clamped < 0.53) hmStageText.textContent = "MODELO 3D · CA 13 → CA 11";
+          else if (clamped < 0.72) hmStageText.textContent = "RENDER APROBADO";
+          else hmStageText.textContent = "OBRA EN VIDA REAL";
+        }
+
+        if (hmStepBadge) {
+          if (clamped < 0.52) hmStepBadge.textContent = "PASO 01 / 04";
+          else if (clamped < 0.64) hmStepBadge.textContent = "PASO 02 / 04";
+          else if (clamped < 0.76) hmStepBadge.textContent = "PASO 03 / 04";
+          else hmStepBadge.textContent = "PASO 04 / 04";
+        }
+      };
+
+      const tickHm = () => {
+        const diff = targetFrame - currentFrame;
+        if (Math.abs(diff) < 0.08) {
+          currentFrame = targetFrame;
+          rafId = 0;
+        } else {
+          currentFrame += diff * 0.28;
+          rafId = window.requestAnimationFrame(tickHm);
+        }
+        const rounded = Math.round(currentFrame);
+        if (!hmFrames[rounded]) enqueue(rounded, true);
+        drawHmFrame(rounded);
+      };
+
+      const scheduleHm = (p) => {
+        startFull();
+        const clamped = Math.max(0, Math.min(1, p));
+        targetFrame = clamped * (HM_TOTAL_FRAMES - 1);
+        updateHmUI(clamped);
+        if (!rafId) rafId = window.requestAnimationFrame(tickHm);
+      };
+
+      updateHmUI(0);
+
+      const hmST = ScrollTrigger.create({
+        trigger: hmRunway,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: true,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => scheduleHm(self.progress),
+      });
+
+      return () => {
+        hmST.kill();
+        hmTl.kill();
+        if (rafId) window.cancelAnimationFrame(rafId);
+      };
+    });
+  }
 
   /* ------------------------------------------------------------
      SEAM 1: WOOD SHAVINGS CANVAS TRANSITION (Hero -> Manifiesto)
