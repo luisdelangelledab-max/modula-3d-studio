@@ -14,6 +14,11 @@
   --tinta: #2b2d30;
   --texto: #43464b;
   --texto-light: #d7d2ca;
+  --wa-green: #25d366;
+  --type-h1: clamp(40px, 5.8vw, 80px);
+  --type-h2: clamp(28px, 4vw, 52px);
+  --type-h3: clamp(20px, 2vw, 26px);
+  --type-body: clamp(16px, 1.35vw, 18px);
 
   /* Spacing & motion tokens (4px grid + Emil Kowalski curves) */
   --header-h: 76px;
@@ -517,17 +522,17 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(38px, 5.4vw, 76px);
+  font-size: var(--type-h1);
   max-width: 12ch;
 }
 
 h2 {
-  font-size: clamp(28px, 4vw, 52px);
+  font-size: var(--type-h2);
   max-width: 16ch;
 }
 
 h3 {
-  font-size: clamp(20px, 2vw, 26px);
+  font-size: var(--type-h3);
   letter-spacing: -0.015em;
 }
 
@@ -544,7 +549,7 @@ p {
 .cierre p,
 .realidad-lede {
   max-width: 48ch;
-  font-size: clamp(16px, 1.35vw, 18px);
+  font-size: var(--type-body);
 }
 
 .btn {
@@ -587,6 +592,25 @@ p {
   .btn-solid:hover {
     background: var(--marfil);
     border-color: var(--marfil);
+  }
+}
+
+.btn-wa {
+  border-color: color-mix(in srgb, var(--champan-claro) 42%, var(--wa-green));
+}
+
+.btn-wa .btn-icon {
+  color: var(--wa-green);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-wa:hover {
+    border-color: var(--wa-green);
+  }
+
+  .btn-solid.btn-wa:hover {
+    background: var(--marfil);
+    border-color: var(--wa-green);
   }
 }
 
@@ -845,7 +869,7 @@ p {
 
 .manifesto-line {
   margin: 0 0 44px;
-  font-size: clamp(34px, 6.2vw, 86px);
+  font-size: clamp(30px, 4.4vw, 60px);
   line-height: 1.02;
   font-weight: 600;
   letter-spacing: -0.03em;
@@ -1881,8 +1905,8 @@ p {
 }
 
 .installed-card h3 {
-  font-size: 16px;
-  letter-spacing: 0.08em;
+  font-size: var(--type-h3);
+  letter-spacing: 0.04em;
   color: var(--champan-claro);
   margin: 0;
 }
@@ -2433,8 +2457,9 @@ html.reduce .film-scroll-cue {
 
 .cnc-num {
   color: var(--champan-claro);
-  font-size: 32px;
+  font-size: 16px;
   font-weight: 600;
+  letter-spacing: 0.12em;
   line-height: 1;
 }
 
@@ -2592,78 +2617,187 @@ html.reduce .film-scroll-cue {
 .brief-cta {
   width: 100%;
   background: var(--grafito);
-  border-color: var(--grafito);
+  border-color: color-mix(in srgb, var(--grafito) 55%, var(--wa-green));
   color: var(--champan-claro);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .brief-cta:hover {
+  .brief-cta:hover,
+  .brief-cta.btn-wa:hover {
     background: var(--grafito-deep);
-    border-color: var(--champan);
+    border-color: var(--wa-green);
     color: var(--marfil);
   }
 }
 
 /* ============================================================
-   ACT 10: CIERRE MONUMENTAL & FOOTER
+   ACT 10: CIERRE MONUMENTAL FULL-SCREEN VIDEO + HERO HIERARCHY
    ============================================================ */
 .cierre {
   position: relative;
-  padding: clamp(96px, 11vw, 152px) var(--gutter) clamp(84px, 9vw, 128px);
-  background: var(--grafito);
+  min-height: 100svh;
+  display: flex;
+  align-items: stretch;
+  background: var(--grafito-deep);
   color: var(--marfil);
-  text-align: center;
   overflow: hidden;
 }
 
-.cierre-glow {
+.cierre-media {
   position: absolute;
-  left: 50%;
-  top: 24%;
-  width: min(720px, 90vw);
-  height: 360px;
-  transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, rgba(200, 168, 124, 0.14) 0%, transparent 70%);
-  pointer-events: none;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
 }
 
-.cierre-inner {
+.cierre-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 56% 50%;
+}
+
+.cierre-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(20, 22, 25, 0.9) 0%, rgba(20, 22, 25, 0.72) 48%, rgba(20, 22, 25, 0.28) 100%),
+    linear-gradient(180deg, rgba(20, 22, 25, 0.56) 0%, rgba(20, 22, 25, 0.14) 36%, rgba(20, 22, 25, 0.84) 100%);
+}
+
+.cierre-shell {
   position: relative;
   z-index: 2;
-  max-width: 720px;
+  width: 100%;
+  max-width: 1380px;
   margin: 0 auto;
+  padding: calc(var(--header-h) + 28px) var(--gutter) clamp(56px, 7vh, 92px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
 }
 
-.cierre-logo {
-  width: min(240px, 56vw);
-  margin: 0 auto 32px;
+.cierre-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cierre-brand-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cierre-brand-label {
+  font-size: 12px;
+  letter-spacing: 0.26em;
+  color: var(--champan-claro);
+  font-weight: 500;
+}
+
+.cierre-film-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cierre-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(24, 26, 29, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(200, 168, 124, 0.45);
   border-radius: 2px;
-  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.42);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--champan-claro);
 }
 
-.cierre h2,
-.cierre p {
-  margin-left: auto;
-  margin-right: auto;
+.cierre-stage-pill i {
+  width: 6px;
+  height: 6px;
+  background: var(--champan-claro);
+  display: block;
 }
 
-.cierre p {
-  color: var(--texto-light);
+.cierre-play-btn {
+  border: 1px solid rgba(221, 214, 204, 0.35);
+  background: rgba(24, 26, 29, 0.72);
+  color: var(--marfil);
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out);
 }
 
-.cierre .btn {
-  margin-top: 16px;
+@media (hover: hover) and (pointer: fine) {
+  .cierre-play-btn:hover {
+    border-color: var(--champan-claro);
+    background: var(--champan-claro);
+    color: var(--grafito-deep);
+  }
+}
+
+.cierre-hero-copy {
+  max-width: 780px;
+  margin-top: auto;
+}
+
+.cierre-headline {
+  font-size: var(--type-h2);
+  line-height: 1.05;
+  max-width: 16ch;
+  color: var(--marfil);
+  margin-bottom: 22px;
+}
+
+.cierre-brief {
+  max-width: 48ch;
+  font-size: clamp(16px, 1.45vw, 20px);
+  line-height: 1.55;
+  color: rgba(244, 239, 232, 0.9);
+  margin-bottom: 32px;
+}
+
+.cierre-brief strong {
+  color: var(--champan-claro);
+  font-weight: 600;
+}
+
+.cierre-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 28px;
+}
+
+.btn-cierre-hero {
+  min-height: 54px;
+  padding: 0 28px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .cierre-meta {
-  margin-top: 24px;
+  margin: 0;
   font-size: 14px;
-  color: var(--champan-claro) !important;
+  letter-spacing: 0.04em;
+  color: var(--champan-claro);
 }
 
 .cierre-meta a {
   text-decoration: none;
-  border-bottom: 1px solid rgba(227, 201, 166, 0.45);
+  border-bottom: 1px solid rgba(227, 201, 166, 0.55);
 }
 
 .site-footer {
@@ -2901,6 +3035,46 @@ html.reduce .film-scroll-cue {
 
   .cnc-progress-wrap {
     align-items: flex-start;
+  }
+
+  .cierre {
+    min-height: 92svh;
+  }
+
+  .cierre-scrim {
+    background:
+      linear-gradient(180deg, rgba(20, 22, 25, 0.65) 0%, rgba(20, 22, 25, 0.36) 34%, rgba(20, 22, 25, 0.92) 82%);
+  }
+
+  .cierre-shell {
+    padding-top: calc(var(--header-h) + 20px);
+    padding-bottom: 44px;
+  }
+
+  .cierre-headline {
+    font-size: clamp(26px, 7.2vw, 36px);
+    max-width: none;
+  }
+
+  h1 {
+    font-size: clamp(34px, 9vw, 48px);
+  }
+
+  h2 {
+    font-size: clamp(24px, 6.4vw, 34px);
+  }
+
+  .manifesto-line {
+    font-size: clamp(26px, 7vw, 38px);
+  }
+
+  .cierre-brief {
+    font-size: 15px;
+    margin-bottom: 24px;
+  }
+
+  .btn-cierre-hero {
+    width: 100%;
   }
 }
 

@@ -544,6 +544,71 @@ async function boot() {
     });
   }
 
+  // Accessible full-screen closing video controller (web-video-codigo embed pattern)
+  const cierreSection = document.getElementById("cierre");
+  const cierreVideo = document.getElementById("cierre-video");
+  const cierrePlayBtn = document.getElementById("cierre-play-btn");
+  const cierreStageText = document.getElementById("cierre-stage-text");
+
+  if (cierreSection && cierreVideo && cierrePlayBtn) {
+    let userPausedCierre = false;
+
+    const syncStageLabel = () => {
+      if (!cierreStageText) return;
+      const t = cierreVideo.currentTime || 0;
+      if (t < 2.0) cierreStageText.textContent = "PLANO AS-BUILT · CA 1";
+      else if (t < 3.7) cierreStageText.textContent = "ELEVACIONES · CA 3 / CA 7";
+      else if (t < 5.5) cierreStageText.textContent = "MODELO 3D · CA 13 → CA 11";
+      else if (t < 7.5) cierreStageText.textContent = "RENDER APROBADO";
+      else cierreStageText.textContent = "OBRA EN VIDA REAL";
+    };
+
+    const playCierre = () => {
+      cierreVideo
+        .play()
+        .then(() => {
+          cierrePlayBtn.textContent = "Pausar";
+          cierrePlayBtn.setAttribute("aria-pressed", "true");
+        })
+        .catch(() => {});
+    };
+
+    const pauseCierre = () => {
+      cierreVideo.pause();
+      cierrePlayBtn.textContent = "Reproducir";
+      cierrePlayBtn.setAttribute("aria-pressed", "false");
+    };
+
+    cierreVideo.addEventListener("timeupdate", syncStageLabel);
+
+    cierrePlayBtn.addEventListener("click", () => {
+      if (cierreVideo.paused) {
+        userPausedCierre = false;
+        playCierre();
+      } else {
+        userPausedCierre = true;
+        pauseCierre();
+      }
+    });
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && !reduceMotion && !userPausedCierre) {
+              playCierre();
+            } else {
+              pauseCierre();
+            }
+          });
+        },
+        { threshold: 0.25 }
+      ).observe(cierreSection);
+    }
+
+    if (reduceMotion) pauseCierre();
+  }
+
   // Fallback & reduced-motion completion state
   if (reduceMotion || !window.gsap || !window.ScrollTrigger) {
     const cinemaFrame = document.getElementById("film-cinema-frame");
@@ -836,24 +901,116 @@ async function boot() {
   /* ------------------------------------------------------------
      EDITORIAL LINE REVEALS (SplitText) & IMAGE CLIP REVEALS
      ------------------------------------------------------------ */
+  const TITLE_REVEAL_DURATION = 1.08;
+  const TITLE_LINE_STAGGER = 0.11;
+
+  function whenLoaderGone(cb) {
+    if (!loader || loader.hidden || loader.style.display === "none") {
+      cb();
+      return;
+    }
+    const obs = new MutationObserver(() => {
+      if (loader.hidden || loader.style.display === "none") {
+        obs.disconnect();
+        cb();
+      }
+    });
+    obs.observe(loader, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
+  }
+
+  function titleFollowers(heading) {
+    const block =
+      heading.closest(".hero-copy") ||
+      heading.closest(".plano-copy") ||
+      heading.closest(".acto-res-copy") ||
+      heading.closest(".acto-retail-copy") ||
+      heading.closest(".aliados-copy") ||
+      heading.closest(".cadena-sidebar") ||
+      heading.closest(".realidad-head") ||
+      heading.closest(".material-head") ||
+      heading.closest(".film-head") ||
+      heading.closest(".cnc-top") ||
+      heading.closest(".cotizar-grid") ||
+      heading.closest(".cierre-hero-copy");
+    if (!block) return [];
+    const followers = [...block.querySelectorAll("p, .hero-actions, .zone, .plano-specs, .plano-badges, .res-counter-bar, .tipo-list, .retail-bars, .aliados-deliverables, .cadena-hud, .realidad-lede, .material-text, .cnc-progress-wrap, .cotizar-right, .cierre-cta-row")].filter(
+      (el) => el !== heading && !heading.contains(el)
+    );
+    if (heading.closest("#cadena")) {
+      const etapas = document.getElementById("etapas");
+      if (etapas) followers.push(etapas);
+    }
+    if (heading.closest("#cnc")) {
+      const track = document.getElementById("cnc-track");
+      if (track) followers.push(track);
+    }
+    return followers;
+  }
+
+  function playTitleReveal(heading, lines) {
+    const followers = titleFollowers(heading);
+    if (followers.length) gsap.set(followers, { autoAlpha: 0 });
+    const tl = gsap.timeline({
+      scrollTrigger:
+        heading.id === "hero-title"
+          ? undefined
+          : { trigger: heading, start: "top 94%", once: true },
+    });
+    tl.from(lines, {
+      yPercent: 100,
+      opacity: 0,
+      duration: TITLE_REVEAL_DURATION,
+      stagger: TITLE_LINE_STAGGER,
+      ease: "power4.out",
+    });
+    if (followers.length) {
+      tl.to(followers, { autoAlpha: 1, duration: 0.42, stagger: 0.05, ease: "power2.out" }, 0.34);
+    }
+    return tl;
+  }
+
+  function splitHeading(heading) {
+    SplitText.create(heading, {
+      type: "lines",
+      mask: "lines",
+      autoSplit: true,
+      onSplit(self) {
+        return playTitleReveal(heading, self.lines);
+      },
+    });
+  }
+
   document.fonts.ready.then(() => {
     if (window.SplitText) {
       document.querySelectorAll("[data-split-lines]").forEach((heading) => {
-        SplitText.create(heading, {
-          type: "lines",
-          mask: "lines",
-          autoSplit: true,
-          onSplit(self) {
-            return gsap.from(self.lines, {
-              yPercent: 90,
-              opacity: 0,
-              duration: 0.75,
-              stagger: 0.08,
-              ease: "power4.out",
-              scrollTrigger: { trigger: heading, start: "top 94%", once: true },
-            });
-          },
-        });
+        if (heading.id === "hero-title") {
+          const followers = titleFollowers(heading);
+          if (followers.length) gsap.set(followers, { autoAlpha: 0 });
+          gsap.set(heading, { autoAlpha: 0 });
+          whenLoaderGone(() => {
+            gsap.set(heading, { autoAlpha: 1 });
+            splitHeading(heading);
+            ScrollTrigger.refresh();
+          });
+          return;
+        }
+        splitHeading(heading);
+      });
+    } else {
+      document.querySelectorAll("[data-split-lines]").forEach((heading) => {
+        const run = () =>
+          gsap.from(heading, {
+            yPercent: 18,
+            opacity: 0,
+            duration: TITLE_REVEAL_DURATION,
+            ease: "power4.out",
+            scrollTrigger:
+              heading.id === "hero-title"
+                ? undefined
+                : { trigger: heading, start: "top 94%", once: true },
+          });
+        if (heading.id === "hero-title") whenLoaderGone(run);
+        else run();
       });
     }
     ScrollTrigger.refresh();
@@ -1261,17 +1418,6 @@ async function boot() {
       });
     }
   }
-
-  /* ------------------------------------------------------------
-     ACT 10: CIERRE MONUMENTAL SCALE-IN
-     ------------------------------------------------------------ */
-  gsap.from(".cierre-logo", {
-    scale: 0.94,
-    opacity: 0,
-    duration: 0.9,
-    ease: "power3.out",
-    scrollTrigger: { trigger: ".cierre", start: "top 78%", once: true },
-  });
 
   window.addEventListener("load", () => ScrollTrigger.refresh());
 }
