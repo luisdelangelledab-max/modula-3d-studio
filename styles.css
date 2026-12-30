@@ -2206,11 +2206,13 @@ p {
 
 .cadena-pin {
   min-height: 100svh;
+  height: 100svh;
   max-width: 1380px;
   margin: 0 auto;
-  padding: calc(var(--header-h) + 28px) var(--gutter) 56px;
+  padding: calc(var(--header-h) + 12px) var(--gutter) 14px;
   display: flex;
   align-items: center;
+  overflow: hidden;
 }
 
 .cadena-layout {
@@ -2222,8 +2224,8 @@ p {
 }
 
 .cadena-hud {
-  margin-top: 28px;
-  padding: 20px;
+  margin-top: 18px;
+  padding: 14px 16px;
   background: rgba(27, 29, 32, 0.72);
   border: 1px solid var(--linea-dark);
   border-radius: var(--r-md);
@@ -2258,8 +2260,9 @@ p {
 .cadena-diagram {
   width: 100%;
   height: auto;
+  max-height: 112px;
   display: block;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .cadena-note {
@@ -2280,7 +2283,7 @@ p {
   display: grid;
   grid-template-columns: 44px 1fr;
   gap: 16px;
-  padding: 16px 12px;
+  padding: 9px 12px;
   border-top: 1px solid var(--linea-dark);
   opacity: 0.34;
   cursor: pointer;
@@ -3596,10 +3599,18 @@ html.reduce .film-scroll-cue {
   }
 
   .plano-pin,
-  .cadena-pin,
   .cnc-pin {
     min-height: auto;
     padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  .cadena-pin {
+    height: auto;
+    min-height: auto;
+    max-height: none;
+    overflow: visible;
+    padding-top: calc(var(--header-h) + 16px);
     padding-bottom: 64px;
   }
 

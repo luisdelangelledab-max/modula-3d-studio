@@ -686,10 +686,13 @@ async function boot() {
       const target = document.querySelector(id);
       if (!target) return;
       e.preventDefault();
+      const cadenaDesktop = id === "#cadena" && window.innerWidth > 960;
+      const anchorPos = cadenaDesktop ? "top top" : "top 76px";
+      const anchorOffset = cadenaDesktop ? 0 : 76;
       if (smoother) {
-        smoother.scrollTo(target, true, "top 76px");
+        smoother.scrollTo(target, true, anchorPos);
       } else if (window.ScrollToPlugin) {
-        gsap.to(window, { scrollTo: { y: target, offsetY: 76 }, duration: 0.9, ease: "power3.out" });
+        gsap.to(window, { scrollTo: { y: target, offsetY: anchorOffset }, duration: 0.9, ease: "power3.out" });
       } else {
         target.scrollIntoView({ behavior: "smooth" });
       }
@@ -1308,6 +1311,39 @@ async function boot() {
         onEnter: playTitle,
       });
       if (heading.getBoundingClientRect().top < window.innerHeight * 0.92) playTitle();
+      return;
+    }
+
+    if (heading.closest("#cadena")) {
+      applyWords(0);
+      if (followers.length) setFollowersAlpha(0);
+      const state = { p: 0, played: false };
+      const playTitle = () => {
+        if (state.played) return;
+        state.played = true;
+        gsap.to(state, {
+          p: 1,
+          duration: 2.05,
+          ease: "power2.out",
+          onUpdate: () => applyWords(state.p),
+        });
+        if (followers.length) {
+          gsap.to(followers, {
+            autoAlpha: 1,
+            duration: 0.7,
+            delay: 0.42,
+            ease: "power2.out",
+            onComplete: () => setFollowersAlpha(1),
+          });
+        }
+      };
+      ScrollTrigger.create({
+        trigger: heading.closest("#cadena"),
+        start: "top 78%",
+        once: true,
+        onEnter: playTitle,
+      });
+      if (heading.closest("#cadena").getBoundingClientRect().top < window.innerHeight * 0.86) playTitle();
       return;
     }
 
