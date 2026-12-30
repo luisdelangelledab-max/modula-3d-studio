@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261229-11">
+  <link rel="stylesheet" href="styles.css?v=20261229-16">
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -441,47 +441,9 @@
         <section class="oferta" id="oferta" data-theme="light">
 
           <!-- Chapter 4A: Residencial (Pinned 8-Environment Scroll Gallery) -->
-          <article class="acto acto-residencial" id="oferta-residencial">
+          <article class="acto acto-residencial is-first-room" id="oferta-residencial">
             <div class="acto-res-pin" id="res-pin">
               <div class="acto-res-grid">
-                <div class="acto-res-copy">
-                  <div class="section-mark">
-                    <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
-                    <span>RESIDENCIAL</span>
-                  </div>
-                  <h2 data-split-lines>Cocinas, clósets y puertas que entran a la primera.</h2>
-                  <p>Especialidad núcleo: cocinas, clósets, vestidores, centros de TV, puertas principales y plegables, muebles de baño, organizadores y piezas especiales CNC router o láser.</p>
-
-                  <div class="res-counter-bar" aria-live="polite">
-                    <span class="res-counter-num" id="res-counter-num">01 / 08</span>
-                    <span class="res-counter-rail" aria-hidden="true"><i id="res-counter-fill"></i></span>
-                    <span class="res-counter-name" id="res-counter-name">Cocinas</span>
-                    <div class="res-arrows">
-                      <button type="button" class="res-arrow" id="res-prev" aria-label="Ambiente anterior">
-                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                          <path d="M12.5 5L7.5 10l5 5" stroke-linecap="square"/>
-                        </svg>
-                      </button>
-                      <button type="button" class="res-arrow" id="res-next" aria-label="Siguiente ambiente">
-                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                          <path d="M7.5 5l5 5-5 5" stroke-linecap="square"/>
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-
-                  <ul class="tipo-list" id="res-tabs" role="tablist" aria-label="Ambientes residenciales Modula">
-                    <li><button type="button" class="tipo-btn is-active" data-res-index="0" role="tab" aria-selected="true">Cocinas</button></li>
-                    <li><button type="button" class="tipo-btn" data-res-index="1" role="tab" aria-selected="false">Clósets</button></li>
-                    <li><button type="button" class="tipo-btn" data-res-index="2" role="tab" aria-selected="false">Vestidores</button></li>
-                    <li><button type="button" class="tipo-btn" data-res-index="3" role="tab" aria-selected="false">Centros de TV</button></li>
-                    <li><button type="button" class="tipo-btn" data-res-index="4" role="tab" aria-selected="false">Puertas</button></li>
-                    <li><button type="button" class="tipo-btn" data-res-index="5" role="tab" aria-selected="false">Baños</button></li>
-                    <li><button type="button" class="tipo-btn" data-res-index="6" role="tab" aria-selected="false">Organizadores</button></li>
-                    <li><button type="button" class="tipo-btn" data-res-index="7" role="tab" aria-selected="false">Piezas CNC</button></li>
-                  </ul>
-                </div>
-
                 <figure class="acto-media res-gallery-wrap">
                   <div class="res-stage" id="res-stage" data-cursor="EXPLORAR">
                     <!-- 01: Cocinas -->
@@ -533,6 +495,47 @@
                     <span id="res-cap-text">Estudio de cocina y muros modulares en roble, nogal y travertino.</span>
                   </figcaption>
                 </figure>
+
+                <div class="acto-res-copy">
+                  <div class="res-copy-stage">
+                    <div class="section-mark light">
+                      <span class="mark mark-sm" aria-hidden="true"><img src="assets/logo-modula-3d-studio.jpg" alt=""></span>
+                      <span>RESIDENCIAL</span>
+                    </div>
+                    <h2 data-split-lines>Cocinas, clósets y puertas que entran a la primera.</h2>
+                    <p class="res-lead">Especialidad núcleo: cocinas, clósets, vestidores, centros de TV, puertas principales y plegables, muebles de baño, organizadores y piezas especiales CNC router o láser.</p>
+                    <p class="res-furniture-desc" id="res-furniture-desc">Estudio de cocina y muros modulares en roble, nogal y travertino.</p>
+                  </div>
+
+                  <div class="res-counter-bar" aria-live="polite">
+                    <span class="res-counter-num" id="res-counter-num">01 / 08</span>
+                    <span class="res-counter-rail" aria-hidden="true"><i id="res-counter-fill"></i></span>
+                    <span class="res-counter-name" id="res-counter-name">Cocinas</span>
+                    <div class="res-arrows">
+                      <button type="button" class="res-arrow" id="res-prev" aria-label="Ambiente anterior">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <path d="M12.5 5L7.5 10l5 5" stroke-linecap="square"/>
+                        </svg>
+                      </button>
+                      <button type="button" class="res-arrow" id="res-next" aria-label="Siguiente ambiente">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <path d="M7.5 5l5 5-5 5" stroke-linecap="square"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <ul class="tipo-list" id="res-tabs" role="tablist" aria-label="Ambientes residenciales Modula">
+                    <li><button type="button" class="tipo-btn is-active" data-res-index="0" role="tab" aria-selected="true">Cocinas</button></li>
+                    <li><button type="button" class="tipo-btn" data-res-index="1" role="tab" aria-selected="false">Clósets</button></li>
+                    <li><button type="button" class="tipo-btn" data-res-index="2" role="tab" aria-selected="false">Vestidores</button></li>
+                    <li><button type="button" class="tipo-btn" data-res-index="3" role="tab" aria-selected="false">Centros de TV</button></li>
+                    <li><button type="button" class="tipo-btn" data-res-index="4" role="tab" aria-selected="false">Puertas</button></li>
+                    <li><button type="button" class="tipo-btn" data-res-index="5" role="tab" aria-selected="false">Baños</button></li>
+                    <li><button type="button" class="tipo-btn" data-res-index="6" role="tab" aria-selected="false">Organizadores</button></li>
+                    <li><button type="button" class="tipo-btn" data-res-index="7" role="tab" aria-selected="false">Piezas CNC</button></li>
+                  </ul>
+                </div>
               </div>
             </div>
           </article>
@@ -1224,6 +1227,6 @@
   <script src="vendor/DrawSVGPlugin.min.js"></script>
   <script src="vendor/ScrollToPlugin.min.js"></script>
   <script src="vendor/CustomEase.min.js"></script>
-  <script type="module" src="main.js?v=20261229-11"></script>
+  <script type="module" src="main.js?v=20261229-16"></script>
 </body>
 </html>

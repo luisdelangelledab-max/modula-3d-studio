@@ -1748,39 +1748,119 @@ p {
 }
 
 .acto-res-pin {
+  position: relative;
+  height: 100svh;
   min-height: 100svh;
-  padding: calc(var(--header-h) + 28px) var(--gutter) 56px;
-  display: flex;
-  align-items: center;
+  padding: 0;
+  display: block;
+  overflow: hidden;
 }
 
 .acto-res-grid {
+  position: relative;
   width: 100%;
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  max-width: none;
+  min-height: 100%;
+  height: 100%;
+  display: block;
+}
+
+.acto-residencial .res-gallery-wrap,
+.acto-residencial .res-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.acto-residencial .res-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(27, 29, 32, 0.74) 0%, rgba(27, 29, 32, 0.32) 44%, transparent 72%),
+    linear-gradient(180deg, rgba(27, 29, 32, 0.46) 0%, rgba(27, 29, 32, 0.08) 26%, rgba(27, 29, 32, 0.42) 58%, rgba(27, 29, 32, 0.9) 100%);
 }
 
 .acto-res-copy {
-  min-width: 0;
-  max-width: 100%;
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 18px;
+  padding: calc(var(--header-h) + 18px) var(--gutter) 28px;
+  pointer-events: none;
+  color: var(--marfil);
+}
+
+.acto-res-copy .section-mark,
+.acto-res-copy h2,
+.acto-res-copy .res-furniture-desc,
+.acto-res-copy .res-counter-bar,
+.acto-res-copy .tipo-list,
+.acto-res-copy .res-arrow {
+  pointer-events: auto;
 }
 
 .acto-residencial p {
-  color: var(--texto);
+  color: var(--marfil);
+}
+
+.acto-res-copy h2 {
+  max-width: 13ch;
+  font-size: clamp(32px, 4.4vw, 58px);
+  color: var(--marfil);
+  text-shadow: 0 10px 28px rgba(16, 17, 19, 0.5);
+}
+
+.res-lead,
+.acto-residencial .media-cap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.res-furniture-desc {
+  max-width: 28ch;
+  margin: 0;
+  font-size: clamp(18px, 2vw, 26px);
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--marfil);
+  text-shadow: 0 8px 24px rgba(16, 17, 19, 0.42);
+}
+
+.acto-residencial.is-first-room .res-furniture-desc {
+  display: none;
+}
+
+.acto-residencial:not(.is-first-room) .acto-res-copy h2,
+.acto-residencial:not(.is-first-room) .acto-res-copy .section-mark {
+  display: none;
 }
 
 .res-counter-bar {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 26px 0 18px;
+  margin: 8px 0 0;
   font-size: 12px;
   letter-spacing: 0.16em;
-  color: var(--champan-tinta);
+  color: var(--champan-claro);
 }
 
 .res-counter-num {
   font-weight: 600;
-  color: var(--tinta);
+  color: var(--marfil);
 }
 
 .res-counter-rail {
@@ -1803,7 +1883,7 @@ p {
 
 .res-counter-name {
   font-weight: 500;
-  color: var(--champan-tinta);
+  color: var(--champan-claro);
 }
 
 .res-arrows {
@@ -1817,9 +1897,9 @@ p {
   height: 34px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--linea);
-  background: transparent;
-  color: var(--tinta);
+  border: 1px solid rgba(244, 239, 232, 0.38);
+  background: rgba(27, 29, 32, 0.28);
+  color: var(--marfil);
   border-radius: var(--r-sm);
   cursor: pointer;
   transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 140ms var(--ease-out);
@@ -1858,9 +1938,9 @@ p {
   padding: 6px 2px 8px;
   font-size: 16px;
   font-weight: 500;
-  color: rgba(43, 45, 48, 0.56);
+  color: rgba(244, 239, 232, 0.62);
   cursor: pointer;
-  border-bottom: 1.5px solid rgba(200, 168, 124, 0.36);
+  border-bottom: 1.5px solid rgba(200, 168, 124, 0.42);
   transition: color 220ms var(--ease-out), border-color 220ms var(--ease-out), transform 160ms var(--ease-out);
 }
 
@@ -1870,15 +1950,15 @@ p {
 
 @media (hover: hover) and (pointer: fine) {
   .tipo-btn:hover {
-    color: var(--tinta);
+    color: var(--marfil);
     border-bottom-color: var(--champan);
   }
 }
 
 .tipo-btn.is-active {
-  color: var(--tinta);
+  color: var(--marfil);
   font-weight: 600;
-  border-bottom: 2px solid var(--tinta);
+  border-bottom: 2px solid var(--champan-claro);
 }
 
 .res-gallery-wrap {
@@ -3531,23 +3611,25 @@ html.reduce .film-scroll-cue {
 
   .acto-res-pin {
     position: sticky;
-    top: var(--header-h);
-    min-height: calc(100svh - var(--header-h));
+    top: 0;
+    height: 100svh;
+    min-height: 100svh;
     width: 100%;
-    padding: 16px var(--gutter) 20px;
-    display: flex;
-    align-items: center;
-    background: var(--marfil);
+    padding: 0;
+    display: block;
+    background: var(--grafito-deep);
   }
 
   .acto-res-grid {
-    gap: 14px;
+    gap: 0;
     width: 100%;
+    min-height: 100svh;
   }
 
   .acto-res-copy {
     min-width: 0;
     width: 100%;
+    padding: calc(var(--header-h) + 16px) var(--gutter) 22px;
   }
 
   .acto-res-copy .section-mark {
@@ -3555,14 +3637,13 @@ html.reduce .film-scroll-cue {
   }
 
   .acto-res-copy h2 {
-    font-size: clamp(24px, 6vw, 30px);
+    font-size: clamp(26px, 7vw, 34px);
     margin-bottom: 6px;
   }
 
-  .acto-res-copy > p {
-    font-size: 13px;
-    line-height: 1.42;
-    margin-bottom: 10px;
+  .res-furniture-desc {
+    font-size: clamp(16px, 4.4vw, 20px);
+    max-width: 22ch;
   }
 
   .res-counter-bar {
@@ -3615,16 +3696,11 @@ html.reduce .film-scroll-cue {
     min-width: 0;
   }
 
-  .res-stage {
+  .acto-residencial .res-stage {
     width: 100%;
-    aspect-ratio: 4 / 3;
+    height: 100%;
+    aspect-ratio: auto;
     touch-action: pan-y;
-  }
-
-  .res-gallery-wrap .media-cap {
-    margin-top: 8px;
-    font-size: 12px;
-    line-height: 1.38;
   }
 
   .elevation-stage {

@@ -388,7 +388,41 @@ async function boot() {
   const resCounterName = document.getElementById("res-counter-name");
   const resCapSeal = document.getElementById("res-cap-seal");
   const resCapText = document.getElementById("res-cap-text");
+  const resFurnitureDesc = document.getElementById("res-furniture-desc");
   const resBeam = document.getElementById("res-wipe-beam");
+  let resDescTween = null;
+
+  const applyScrubProgress = (words, p) => {
+    const count = words.length;
+    words.forEach((word, idx) => {
+      const start = count <= 1 ? 0 : (idx / (count - 1)) * 0.72;
+      const local = Math.max(0, Math.min(1, (p - start) / 0.28));
+      word.style.setProperty("--word-progress", local.toFixed(3));
+    });
+  };
+
+  const revealResFurnitureDesc = (text) => {
+    if (!resFurnitureDesc) return;
+    resDescTween?.kill();
+    resFurnitureDesc.textContent = text;
+    if (reduceMotion || !window.gsap) return;
+    const words = prepareWordScrub(resFurnitureDesc);
+    if (!words.length) return;
+    const state = { p: 0 };
+    applyScrubProgress(words, 0);
+    resDescTween = gsap.to(state, {
+      p: 1,
+      duration: 1.35,
+      ease: "power2.out",
+      onUpdate: () => applyScrubProgress(words, state.p),
+    });
+  };
+
+  const updateResOverlay = (idx, slide) => {
+    const first = idx === 0;
+    resSection?.classList.toggle("is-first-room", first);
+    if (!first) revealResFurnitureDesc(slide.dataset.cap || "");
+  };
 
   let activeRes = 0;
   let resAnim = null;
@@ -419,6 +453,7 @@ async function boot() {
     if (resCounterName) resCounterName.textContent = nextSlide.dataset.label || "";
     if (resCapSeal) resCapSeal.textContent = nextSlide.dataset.seal || "RENDER";
     if (resCapText) resCapText.textContent = nextSlide.dataset.cap || "";
+    updateResOverlay(targetIdx, nextSlide);
 
     resAnim?.kill();
 
@@ -535,6 +570,61 @@ async function boot() {
       swiping = false;
     });
   }
+
+  const resPin = document.getElementById("res-pin");
+  const resZoneActive = () => {
+    const zone = resPin || resSection;
+    if (!zone) return false;
+    const rect = zone.getBoundingClientRect();
+    return rect.top < window.innerHeight * 0.42 && rect.bottom > window.innerHeight * 0.58;
+  };
+  const isEditableTarget = (el) => {
+    if (!el || el === document.body) return false;
+    const tag = el.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+  };
+
+  let resNavUntil = 0;
+  const stepResBy = (dir) => {
+    const now = performance.now();
+    if (now < resNavUntil) return false;
+    resNavUntil = now + (reduceMotion ? 180 : 680);
+    triggerManualRes(activeRes + dir, dir);
+    return true;
+  };
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (isEditableTarget(e.target)) return;
+    if (e.target?.closest?.("[role='slider'], #compare-stage")) return;
+    if (!resZoneActive()) return;
+    e.preventDefault();
+    stepResBy(e.key === "ArrowRight" ? 1 : -1);
+  });
+
+  let resWheelX = 0;
+  let resWheelTimer = 0;
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (!resZoneActive()) return;
+      const dx = e.deltaX;
+      const dy = e.deltaY;
+      if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
+      e.preventDefault();
+      resWheelX += dx;
+      window.clearTimeout(resWheelTimer);
+      resWheelTimer = window.setTimeout(() => {
+        resWheelX = 0;
+      }, 160);
+      if (Math.abs(resWheelX) < 36) return;
+      const dir = resWheelX > 0 ? 1 : -1;
+      resWheelX = 0;
+      stepResBy(dir);
+    },
+    { passive: false }
+  );
 
   // Reduced-motion static state for GPU Hero (shows completed real kitchen plate + full copy immediately)
   const heroGpuStage = document.getElementById("hero-gpu-stage");
@@ -1158,7 +1248,7 @@ async function boot() {
     if (!block) return [];
     const raw = [
       ...block.querySelectorAll(
-        ".hero-signature, .section-mark, .manifesto-foot, p, .hero-actions, .zone, .plano-specs, .plano-badges, .res-counter-bar, .tipo-list, .retail-bars, .aliados-deliverables, .cadena-hud, .realidad-lede, .material-text, .cnc-progress-wrap, .cotizar-right, .cierre-monogram-block, .cierre-monumental-copy, .cierre-monumental-actions, .cierre-meta"
+        ".hero-signature, .section-mark, .manifesto-foot, p, .hero-actions, .zone, .plano-specs, .plano-badges, .retail-bars, .aliados-deliverables, .cadena-hud, .realidad-lede, .material-text, .cnc-progress-wrap, .cotizar-right, .cierre-monogram-block, .cierre-monumental-copy, .cierre-monumental-actions, .cierre-meta"
       ),
     ].filter((el) => el !== heading && !heading.contains(el));
     if (heading.closest("#plano")) {
@@ -1173,7 +1263,7 @@ async function boot() {
       const track = document.getElementById("cnc-track");
       if (track) raw.push(track);
     }
-    return raw.filter((el, idx, arr) => arr.indexOf(el) === idx && !arr.some((other) => other !== el && other.contains(el)));
+    return raw.filter((el, idx, arr) => arr.indexOf(el) === idx && !arr.some((other) => other !== el && other.contains(el)) && !el.classList.contains("res-lead") && !el.classList.contains("res-furniture-desc") && !(el.classList.contains("section-mark") && el.closest("#oferta-residencial")));
   }
 
   function initScrollWordTitle(heading) {
@@ -1197,6 +1287,29 @@ async function boot() {
         el.style.visibility = vis;
       });
     };
+
+    if (heading.closest("#oferta-residencial")) {
+      applyWords(0);
+      const state = { p: 0, played: false };
+      const playTitle = () => {
+        if (state.played) return;
+        state.played = true;
+        gsap.to(state, {
+          p: 1,
+          duration: 2.05,
+          ease: "power2.out",
+          onUpdate: () => applyWords(state.p),
+        });
+      };
+      ScrollTrigger.create({
+        trigger: heading.closest("#oferta-residencial"),
+        start: "top 82%",
+        once: true,
+        onEnter: playTitle,
+      });
+      if (heading.getBoundingClientRect().top < window.innerHeight * 0.92) playTitle();
+      return;
+    }
 
     if (heading.id === "hero-title") {
       applyWords(0);
