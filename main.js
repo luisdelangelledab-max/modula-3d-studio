@@ -536,19 +536,18 @@ async function boot() {
     });
   }
 
-  // Reduced-motion static draw for Hero canvas (shows completed real kitchen frame + full copy immediately)
-  const heroCanvasEl = document.getElementById("hero-scrub-canvas");
-  if (reduceMotion && heroCanvasEl) {
-    const ctx = heroCanvasEl.getContext("2d", { alpha: false });
-    const isMob = window.matchMedia("(max-width: 960px)").matches;
-    heroCanvasEl.width = isMob ? 540 : 1280;
-    heroCanvasEl.height = isMob ? 960 : 720;
-    const stillImg = new Image();
-    stillImg.onload = () => {
-      ctx?.drawImage(stillImg, 0, 0, heroCanvasEl.width, heroCanvasEl.height);
-      heroCanvasEl.dataset.frame = isMob ? "150" : "182";
-    };
-    stillImg.src = isMob ? "assets/hero-mobile-frames/f-150.webp" : "assets/hero-depa-frames/f-182.webp";
+  // Reduced-motion static state for GPU Hero (shows completed real kitchen plate + full copy immediately)
+  const heroGpuStage = document.getElementById("hero-gpu-stage");
+  if (reduceMotion && heroGpuStage) {
+    const s5 = document.getElementById("hero-s5");
+    if (s5) {
+      s5.style.opacity = "1";
+      s5.style.clipPath = "none";
+    }
+    const realImg = document.getElementById("hero-img-real");
+    if (realImg && window.matchMedia("(max-width: 960px)").matches) {
+      realImg.style.transform = "translateX(-54%)";
+    }
     const stageTxt = document.getElementById("hero-stage-text");
     const pctTxt = document.getElementById("hero-pct");
     if (stageTxt) stageTxt.textContent = "OBRA EN VIDA REAL";
@@ -639,17 +638,15 @@ async function boot() {
   });
 
   /* ------------------------------------------------------------
-     ACT 1: SCROLL-SCRUBBED FULL-SCREEN VIDEO HERO (DEPA PRINCIPAL)
-     - Desktop (>960px): 192 WebP frames 16:9 (1280x720) + GSAP pin (+=360%)
-     - Mobile (<=960px): 160 WebP frames 9:16 (540x960) + native CSS sticky
-     - 15-frame ring buffer (evicts decoded images outside center ±7)
-     - Synchronized 1:1 with 5-step progressive Hero choreography
+     ACT 1: NATIVE 60-120FPS GPU SCROLL-DRIVEN HERO (DESKTOP 16:9 + MOBILE 9:16)
+     - 7 pre-graded Retina WebP plates (308 KB total, 0 runtime CSS filters)
+     - Frame-rate-independent inertial smoothing (1 - exp(-lambda * dt))
+     - Synchronized 1:1 with 5-step progressive Hero choreography + chapter nav
      ------------------------------------------------------------ */
   const heroSection = document.getElementById("hero");
-  const heroCanvas = document.getElementById("hero-scrub-canvas");
-  if (heroSection && heroCanvas) {
-    const ctx = heroCanvas.getContext("2d", { alpha: false });
-    const heroMedia = document.getElementById("hero-film-media");
+  const heroStage = document.getElementById("hero-gpu-stage");
+  if (heroSection && heroStage) {
+    const heroPin = document.getElementById("hero-pin");
     const heroStageText = document.getElementById("hero-stage-text");
     const heroPctEl = document.getElementById("hero-pct");
     const heroScrollCue = document.getElementById("hero-scroll-cue");
@@ -658,326 +655,301 @@ async function boot() {
     const heroDots = [0, 1, 2, 3].map((i) => document.getElementById(`hero-dot-${i}`));
     const heroChapterBtns = [...document.querySelectorAll("#hero-chapters .hero-chapter-btn")];
 
-    const HALF = 7; // RING = 15 decoded images max (+ frame 0 anchor)
-    const MAX_CONCURRENT = 6;
-
-    const HERO_PROFILES = {
-      desktop: { folder: "assets/hero-depa-frames", count: 192, width: 1280, height: 720 },
-      mobile: { folder: "assets/hero-mobile-frames", count: 160, width: 540, height: 960 },
-    };
-
-    const mobileHeroMq = window.matchMedia("(max-width: 960px)");
-    let activeProfile = mobileHeroMq.matches ? "mobile" : "desktop";
-    const frames = new Map();
-    const loading = new Set();
-    let loadQueue = [];
-    let inFlight = 0;
-
-    let targetFrame = 0;
-    let currentFrame = 0;
-    let lastDrawnIndex = -1;
-    let rafId = 0;
-    let activeChapter = -1;
-
-    const getProfileCfg = () => HERO_PROFILES[activeProfile];
-    const frameUrl = (idx) => `${getProfileCfg().folder}/f-${String(idx + 1).padStart(3, "0")}.webp`;
-
-    const findNearestLoaded = (idx) => {
-      if (frames.has(idx)) return idx;
-      const total = getProfileCfg().count;
-      const maxDist = idx > 12 ? HALF + 4 : total;
-      for (let d = 1; d <= maxDist; d += 1) {
-        if (idx - d >= 0 && frames.has(idx - d)) return idx - d;
-        if (idx + d < total && frames.has(idx + d)) return idx + d;
-      }
-      return lastDrawnIndex < 0 && frames.has(0) ? 0 : -1;
-    };
-
-    const drawFrame = (idx, force = false) => {
-      if (!ctx) return;
-      const total = getProfileCfg().count;
-      const clamped = Math.max(0, Math.min(total - 1, Math.round(idx)));
-      const drawIdx = findNearestLoaded(clamped);
-      if (drawIdx < 0) return;
-      if (drawIdx === lastDrawnIndex && !force) return;
-      const img = frames.get(drawIdx);
-      if (!img) return;
-      ctx.drawImage(img, 0, 0, heroCanvas.width, heroCanvas.height);
-      lastDrawnIndex = drawIdx;
-      heroCanvas.dataset.frame = String(drawIdx + 1);
-    };
-
-    const evictOutsideRing = (center) => {
-      for (const [idx, img] of frames.entries()) {
-        if (idx === 0) continue;
-        if (Math.abs(idx - center) > HALF) {
-          img.src = "";
-          frames.delete(idx);
-        }
-      }
-      loadQueue = loadQueue.filter((idx) => idx === 0 || Math.abs(idx - center) <= HALF);
-    };
-
-    const pumpQueue = () => {
-      const profileSnapshot = activeProfile;
-      while (inFlight < MAX_CONCURRENT && loadQueue.length > 0) {
-        const idx = loadQueue.shift();
-        if (frames.has(idx) || loading.has(idx)) continue;
-        loading.add(idx);
-        inFlight += 1;
-        const img = new Image();
-        img.decoding = "async";
-        img.onload = () => {
-          loading.delete(idx);
-          inFlight -= 1;
-          if (profileSnapshot !== activeProfile) {
-            img.src = "";
-            pumpQueue();
-            return;
-          }
-          const desired = Math.round(currentFrame);
-          if (idx === 0 || Math.abs(idx - desired) <= HALF) {
-            frames.set(idx, img);
-            if (idx === desired || lastDrawnIndex < 0 || Math.abs(idx - desired) < Math.abs(lastDrawnIndex - desired)) {
-              drawFrame(desired, true);
-            }
-          } else {
-            img.src = "";
-          }
-          pumpQueue();
-        };
-        img.onerror = () => {
-          loading.delete(idx);
-          inFlight -= 1;
-          pumpQueue();
-        };
-        img.src = frameUrl(idx);
-      }
-    };
-
-    const ensureRing = (center) => {
-      const total = getProfileCfg().count;
-      evictOutsideRing(center);
-      const order = [center];
-      for (let d = 1; d <= HALF; d += 1) {
-        if (center + d < total) order.push(center + d);
-        if (center - d >= 0) order.push(center - d);
-      }
-      for (let i = order.length - 1; i >= 0; i -= 1) {
-        const idx = order[i];
-        if (!frames.has(idx) && !loading.has(idx)) {
-          const existing = loadQueue.indexOf(idx);
-          if (existing >= 0) loadQueue.splice(existing, 1);
-          loadQueue.unshift(idx);
-        }
-      }
-      pumpQueue();
-    };
-
-    const applyHeroProfile = (isMobile) => {
-      const next = isMobile ? "mobile" : "desktop";
-      const cfg = HERO_PROFILES[next];
-      heroCanvas.width = cfg.width;
-      heroCanvas.height = cfg.height;
-      if (heroMedia) {
-        heroMedia.style.backgroundImage = `url('${cfg.folder}/f-001.webp')`;
-      }
-      if (next !== activeProfile) {
-        for (const img of frames.values()) img.src = "";
-        frames.clear();
-        loading.clear();
-        loadQueue = [];
-        lastDrawnIndex = -1;
-        activeProfile = next;
-      }
-      ensureRing(Math.round(currentFrame));
-      if (!frames.has(0) && !loading.has(0)) {
-        loadQueue.unshift(0);
-        pumpQueue();
-      }
-    };
-
-    applyHeroProfile(mobileHeroMq.matches);
-    mobileHeroMq.addEventListener?.("change", (ev) => applyHeroProfile(ev.matches));
-
-    // Build paused 0..1 GSAP master timeline synced 1:1 with scroll progress
-    const heroFilmTl = gsap.timeline({ paused: true });
-    heroFilmTl.set(
-      [
-        "#hero-q1-rule-wrap",
-        "#hero-sec-0",
-        "#hero-sec-1",
-        "#hero-sec-2",
-        "#hero-sec-3",
-        "#hero-mid-wrap",
-        "#hero-rotator-block",
-        "#hero-dyn-0",
-        "#hero-dyn-1",
-        "#hero-dyn-2",
-        "#hero-dyn-3",
-        "#hero-cta-shell",
-        "#hero-brand-close",
-      ],
-      { opacity: 0 },
-      0
-    );
-    heroFilmTl.set("#hero-q1-rule-fill", { scaleX: 0 }, 0);
-    heroFilmTl.set("#hero-mid-rule", { scaleY: 0 }, 0);
-    heroFilmTl.set(["#hero-prog-0", "#hero-prog-1", "#hero-prog-2", "#hero-prog-3"], { scaleX: 0 }, 0);
-
-    // 1. Primer texto (0.00 -> 0.14): "¿Tienes un proyecto?" limpio desde scroll 0 + regla champagne viva al deslizar
-    heroFilmTl.fromTo("#hero-w1", { opacity: 1, y: 0 }, { opacity: 1, y: 0, duration: 0.04, ease: "none" }, 0);
-    heroFilmTl.fromTo("#hero-w2", { opacity: 0.9, y: 0 }, { opacity: 1, y: 0, duration: 0.05, ease: "power2.out" }, 0);
-    heroFilmTl.fromTo("#hero-w3", { opacity: 0.86, scale: 0.97, transformOrigin: "left center" }, { opacity: 1, scale: 1, duration: 0.08, ease: "power3.out" }, 0);
-    heroFilmTl.to("#hero-q1-rule-wrap", { opacity: 1, duration: 0.02 }, 0.025);
-    heroFilmTl.to("#hero-q1-rule-fill", { scaleX: 1, duration: 0.1, ease: "power2.inOut" }, 0.03);
-
-    // 2. Segundo texto (0.15 -> 0.29): "Residencial, retail o de hostelería" — chips interactivos escalonados
-    heroFilmTl.fromTo("#hero-sec-0", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.045, ease: "back.out(1.4)" }, 0.15);
-    heroFilmTl.fromTo("#hero-sec-1", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.045, ease: "back.out(1.4)" }, 0.185);
-    heroFilmTl.fromTo("#hero-sec-2", { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.03, ease: "power2.out" }, 0.22);
-    heroFilmTl.fromTo("#hero-sec-3", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.05, ease: "back.out(1.4)" }, 0.24);
-
-    // 3. Encabezado intermedio en grande (0.31 -> 0.39): "Escríbenos con:"
-    heroFilmTl.fromTo("#hero-mid-wrap", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.065, ease: "power3.out" }, 0.31);
-    heroFilmTl.to("#hero-mid-rule", { scaleY: 1, duration: 0.055, ease: "power3.out" }, 0.325);
-
-    // 4. Tarjeta dinámica 1 por 1 ligada al scroll (0.38 -> 0.85)
-    heroFilmTl.fromTo("#hero-rotator-block", { opacity: 0, y: 18, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.055, ease: "power3.out" }, 0.38);
-
-    // 01: Tipo de mueble o espacio
-    heroFilmTl.fromTo("#hero-dyn-0", { opacity: 0, y: 26, filter: "blur(4px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.04, ease: "power3.out" }, 0.405);
-    heroFilmTl.to("#hero-prog-0", { scaleX: 1, duration: 0.105, ease: "none" }, 0.41);
-    heroFilmTl.to("#hero-dyn-0", { opacity: 0, y: -22, filter: "blur(4px)", duration: 0.03, ease: "power2.in" }, 0.505);
-
-    // 02: Ciudad
-    heroFilmTl.fromTo("#hero-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.025, ease: "power2.out" }, 0.525);
-    heroFilmTl.fromTo("#hero-dyn-1", { opacity: 0, y: 26, filter: "blur(4px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.04, ease: "power3.out" }, 0.525);
-    heroFilmTl.to("#hero-prog-1", { scaleX: 1, duration: 0.105, ease: "none" }, 0.53);
-    heroFilmTl.to("#hero-dyn-1", { opacity: 0, y: -22, filter: "blur(4px)", duration: 0.03, ease: "power2.in" }, 0.625);
-
-    // 03: Medidas, planos o foto del lugar
-    heroFilmTl.fromTo("#hero-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.025, ease: "power2.out" }, 0.645);
-    heroFilmTl.fromTo("#hero-dyn-2", { opacity: 0, y: 26, filter: "blur(4px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.04, ease: "power3.out" }, 0.645);
-    heroFilmTl.to("#hero-prog-2", { scaleX: 1, duration: 0.105, ease: "none" }, 0.65);
-    heroFilmTl.to("#hero-dyn-2", { opacity: 0, y: -22, filter: "blur(4px)", duration: 0.03, ease: "power2.in" }, 0.745);
-
-    // 04: Fecha objetivo
-    heroFilmTl.fromTo("#hero-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.025, ease: "power2.out" }, 0.765);
-    heroFilmTl.fromTo("#hero-dyn-3", { opacity: 0, y: 26, filter: "blur(4px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.04, ease: "power3.out" }, 0.765);
-    heroFilmTl.to("#hero-prog-3", { scaleX: 1, duration: 0.09, ease: "none" }, 0.77);
-
-    // 5. Cierre / Botón WhatsApp con acento verde + pulso + destello + firma Modula (0.81 -> 1.00)
-    heroFilmTl.fromTo("#hero-cta-shell", { opacity: 0, y: 20, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.065, ease: "back.out(1.4)" }, 0.81);
-    heroFilmTl.fromTo("#hero-wa-ring", { scale: 1, opacity: 0.95 }, { scale: 2.6, opacity: 0, duration: 0.075, ease: "power2.out" }, 0.86);
-    heroFilmTl.fromTo("#hero-cta-sheen", { left: "-38%" }, { left: "135%", duration: 0.075, ease: "power2.inOut" }, 0.875);
-    heroFilmTl.fromTo("#hero-brand-close", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.055, ease: "power2.out" }, 0.85);
-    heroFilmTl.to({}, { duration: 0.06 }, 0.94);
-
-    heroFilmTl.time(0, false);
-
-    const updateHeroHud = (progress) => {
-      const clamped = Math.max(0, Math.min(1, progress));
-      heroFilmTl.time(clamped, false);
-
-      if (heroScrubFill) heroScrubFill.style.transform = `scaleX(${clamped.toFixed(4)})`;
-      if (heroPctEl) heroPctEl.textContent = `${String(Math.round(clamped * 100)).padStart(2, "0")}%`;
-      if (heroScrollCue) heroScrollCue.classList.toggle("is-hidden", clamped > 0.035);
-
-      const activeDot = clamped < 0.4 ? -1 : clamped < 0.52 ? 0 : clamped < 0.64 ? 1 : clamped < 0.76 ? 2 : 3;
-      heroDots.forEach((dot, i) => dot?.classList.toggle("is-on", i === activeDot));
-      if (heroStepBadge) {
-        const stepNum = Math.max(1, activeDot + 1);
-        heroStepBadge.textContent = `PASO 0${stepNum} / 04`;
-      }
-
-      let chapIdx = 4;
-      let label = "OBRA EN VIDA REAL";
-      if (clamped < 0.18) {
-        chapIdx = 0;
-        label = "PLANO AS-BUILT · CA 1";
-      } else if (clamped < 0.35) {
-        chapIdx = 1;
-        label = "ELEVACIONES · CA 7 / CA 3";
-      } else if (clamped < 0.53) {
-        chapIdx = 2;
-        label = "MODELO 3D · CA 13 → CA 11";
-      } else if (clamped < 0.72) {
-        chapIdx = 3;
-        label = "RENDER APROBADO";
-      }
-
-      if (heroStageText) heroStageText.textContent = label;
-      if (chapIdx !== activeChapter) {
-        activeChapter = chapIdx;
-        const chapBar = document.getElementById("hero-chapters");
-        heroChapterBtns.forEach((btn, i) => {
-          const on = i === chapIdx;
-          btn.classList.toggle("is-active", on);
-          btn.setAttribute("aria-current", on ? "true" : "false");
-          if (on && chapBar && window.innerWidth <= 960) {
-            const left = btn.offsetLeft - (chapBar.clientWidth - btn.offsetWidth) / 2;
-            chapBar.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
-          }
-        });
-      }
-    };
-
-    const tickHeroScrub = () => {
-      const diff = targetFrame - currentFrame;
-      if (Math.abs(diff) < 0.08) {
-        currentFrame = targetFrame;
-        rafId = 0;
-      } else {
-        currentFrame += diff * 0.26;
-        rafId = window.requestAnimationFrame(tickHeroScrub);
-      }
-      const rounded = Math.round(currentFrame);
-      ensureRing(rounded);
-      drawFrame(rounded);
-    };
-
-    const scheduleHeroScrub = (progress) => {
-      const clamped = Math.max(0, Math.min(1, progress));
-      targetFrame = clamped * (getProfileCfg().count - 1);
-      updateHeroHud(clamped);
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(tickHeroScrub);
-      }
-    };
-
     let heroST = null;
+    let activeChapter = -1;
+    let lastStageLabel = "";
+    let lastStepLabel = "";
+
+    const buildHeroMasterTimeline = (isMobileMode) => {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.set("#hero-s1", { opacity: 1 }, 0);
+      tl.set(["#hero-s2", "#hero-s3", "#hero-s4", "#hero-s5"], { opacity: 0 }, 0);
+      tl.set(["#hero-wipe-h", "#hero-wipe-v"], { opacity: 0 }, 0);
+      tl.set(
+        [
+          "#hero-q1-rule-wrap",
+          "#hero-sec-0",
+          "#hero-sec-1",
+          "#hero-sec-2",
+          "#hero-sec-3",
+          "#hero-mid-wrap",
+          "#hero-rotator-block",
+          "#hero-dyn-0",
+          "#hero-dyn-1",
+          "#hero-dyn-2",
+          "#hero-dyn-3",
+          "#hero-cta-shell",
+          "#hero-brand-close",
+        ],
+        { opacity: 0 },
+        0
+      );
+      tl.set("#hero-q1-rule-fill", { scaleX: 0 }, 0);
+      tl.set("#hero-mid-rule", { scaleY: 0 }, 0);
+      tl.set(["#hero-prog-0", "#hero-prog-1", "#hero-prog-2", "#hero-prog-3"], { scaleX: 0 }, 0);
+
+      // ---- GPU SCENE 1 (0.00 -> 0.23): CA 1 PLANTA + Laser Scan ----
+      tl.fromTo(
+        "#hero-img-planta",
+        { scale: 1.15, xPercent: 2.2, yPercent: 1.8 },
+        { scale: 1.04, xPercent: -1.6, yPercent: -1.6, duration: 0.23, ease: "power1.inOut" },
+        0
+      );
+      tl.fromTo(
+        "#hero-laser-s1",
+        { y: () => (heroPin ? heroPin.clientHeight * 0.06 : 50), opacity: 0.92 },
+        { y: () => (heroPin ? heroPin.clientHeight * 0.94 : 760), opacity: 0.14, duration: 0.19, ease: "power2.inOut" },
+        0.015
+      );
+
+      // ---- GPU SCENE 2 (0.18 -> 0.40): ELEVACIONES CA 7 + CA 3 ----
+      tl.fromTo(
+        "#hero-s2",
+        { opacity: 1, clipPath: "inset(100% 0% 0% 0%)" },
+        { clipPath: "inset(0% 0% 0% 0%)", duration: 0.065, ease: "power3.inOut" },
+        0.18
+      );
+      if (isMobileMode) {
+        tl.fromTo("#hero-img-torre", { scale: 1.16, xPercent: -2.2 }, { scale: 1.07, xPercent: 2.0, duration: 0.22, ease: "none" }, 0.18);
+        tl.fromTo("#hero-img-isla", { scale: 1.22, xPercent: 2.2, yPercent: -5.0 }, { scale: 1.13, xPercent: -2.0, yPercent: -3.2, duration: 0.22, ease: "none" }, 0.18);
+      } else {
+        tl.fromTo("#hero-img-torre", { scale: 1.13, yPercent: -2.2 }, { scale: 1.04, yPercent: 1.8, duration: 0.22, ease: "none" }, 0.18);
+        tl.fromTo("#hero-img-isla", { scale: 1.13, yPercent: 2.2 }, { scale: 1.04, yPercent: -1.8, duration: 0.22, ease: "none" }, 0.18);
+      }
+
+      // ---- GPU SCENE 3 (0.35 -> 0.59): ISOMÉTRICO 1:1 X-RAY -> SÓLIDO ----
+      tl.fromTo("#hero-s3", { opacity: 0 }, { opacity: 1, duration: 0.045, ease: "power2.out" }, 0.35);
+      tl.fromTo("#hero-img-iso-wire, #hero-img-iso-solid", { scale: 1.02 }, { scale: 1.1, duration: 0.24, ease: "none" }, 0.35);
+      if (isMobileMode) {
+        tl.fromTo(
+          "#hero-iso-solid-wrap",
+          { clipPath: "inset(0% 0% 100% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.105, ease: "power3.inOut" },
+          0.42
+        );
+        tl.fromTo(
+          "#hero-wipe-h",
+          { y: 0, opacity: 0.95 },
+          { y: () => (heroPin ? heroPin.clientHeight : 844), opacity: 0, duration: 0.105, ease: "power3.inOut" },
+          0.42
+        );
+      } else {
+        tl.fromTo(
+          "#hero-iso-solid-wrap",
+          { clipPath: "inset(0% 100% 0% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.105, ease: "power3.inOut" },
+          0.42
+        );
+        tl.fromTo(
+          "#hero-wipe-v",
+          { x: 0, opacity: 0.95 },
+          { x: () => (heroPin ? heroPin.clientWidth : 1280), opacity: 0, duration: 0.105, ease: "power3.inOut" },
+          0.42
+        );
+      }
+
+      // ---- GPU SCENE 4 (0.54 -> 0.78): RENDER APROBADO ----
+      tl.set("#hero-s4", { opacity: 1 }, 0.54);
+      tl.fromTo(
+        "#hero-s4",
+        { clipPath: isMobileMode ? "inset(12% 14% 12% 14%)" : "inset(12% 10% 12% 10%)" },
+        { clipPath: "inset(0% 0% 0% 0%)", duration: 0.075, ease: "power4.inOut" },
+        0.54
+      );
+      if (isMobileMode) {
+        tl.fromTo("#hero-img-render", { scale: 1.07, xPercent: -44 }, { scale: 1.01, xPercent: -56, duration: 0.24, ease: "power2.out" }, 0.54);
+      } else {
+        tl.fromTo("#hero-img-render", { scale: 1.09, xPercent: 0 }, { scale: 1.01, xPercent: 0, duration: 0.24, ease: "power2.out" }, 0.54);
+      }
+
+      // ---- GPU SCENE 5 (0.72 -> 1.00): FOTO REAL EN VIDA DIARIA ----
+      tl.set("#hero-s5", { opacity: 1 }, 0.72);
+      tl.fromTo(
+        "#hero-s5",
+        { clipPath: "inset(0% 0% 0% 100%)" },
+        { clipPath: "inset(0% 0% 0% 0%)", duration: 0.09, ease: "power3.inOut" },
+        0.72
+      );
+      tl.fromTo(
+        "#hero-wipe-v",
+        { x: () => (heroPin ? heroPin.clientWidth : 1280), opacity: 1 },
+        { x: 0, opacity: 0, duration: 0.09, ease: "power3.inOut" },
+        0.72
+      );
+      if (isMobileMode) {
+        tl.fromTo("#hero-img-real", { scale: 1.07, xPercent: -61 }, { scale: 1.0, xPercent: -54, duration: 0.28, ease: "power2.out" }, 0.72);
+      } else {
+        tl.fromTo("#hero-img-real", { scale: 1.08, xPercent: 0 }, { scale: 1.0, xPercent: 0, duration: 0.28, ease: "power2.out" }, 0.72);
+      }
+
+      // ---- 5-STEP PROGRESSIVE INTERACTIVE HERO CHOREOGRAPHY (0.00 -> 1.00) ----
+      tl.fromTo("#hero-w1", { opacity: 1, y: 0 }, { opacity: 1, y: 0, duration: 0.04, ease: "none" }, 0);
+      tl.fromTo("#hero-w2", { opacity: 0.9, y: 0 }, { opacity: 1, y: 0, duration: 0.05, ease: "power2.out" }, 0);
+      tl.fromTo("#hero-w3", { opacity: 0.86, scale: 0.97, transformOrigin: "left center" }, { opacity: 1, scale: 1, duration: 0.08, ease: "power3.out" }, 0);
+      tl.to("#hero-q1-rule-wrap", { opacity: 1, duration: 0.02 }, 0.025);
+      tl.to("#hero-q1-rule-fill", { scaleX: 1, duration: 0.1, ease: "power2.inOut" }, 0.03);
+
+      tl.fromTo("#hero-sec-0", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.045, ease: "back.out(1.4)" }, 0.15);
+      tl.fromTo("#hero-sec-1", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.045, ease: "back.out(1.4)" }, 0.185);
+      tl.fromTo("#hero-sec-2", { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.03, ease: "power2.out" }, 0.22);
+      tl.fromTo("#hero-sec-3", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.05, ease: "back.out(1.4)" }, 0.24);
+
+      tl.fromTo("#hero-mid-wrap", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.065, ease: "power3.out" }, 0.31);
+      tl.to("#hero-mid-rule", { scaleY: 1, duration: 0.055, ease: "power3.out" }, 0.325);
+
+      tl.fromTo("#hero-rotator-block", { opacity: 0, y: 18, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.055, ease: "power3.out" }, 0.38);
+
+      tl.fromTo("#hero-dyn-0", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.04, ease: "power3.out" }, 0.405);
+      tl.to("#hero-prog-0", { scaleX: 1, duration: 0.105, ease: "none" }, 0.41);
+      tl.to("#hero-dyn-0", { opacity: 0, y: -20, duration: 0.03, ease: "power2.in" }, 0.505);
+
+      tl.fromTo("#hero-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.025, ease: "power2.out" }, 0.525);
+      tl.fromTo("#hero-dyn-1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.04, ease: "power3.out" }, 0.525);
+      tl.to("#hero-prog-1", { scaleX: 1, duration: 0.105, ease: "none" }, 0.53);
+      tl.to("#hero-dyn-1", { opacity: 0, y: -20, duration: 0.03, ease: "power2.in" }, 0.625);
+
+      tl.fromTo("#hero-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.025, ease: "power2.out" }, 0.645);
+      tl.fromTo("#hero-dyn-2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.04, ease: "power3.out" }, 0.645);
+      tl.to("#hero-prog-2", { scaleX: 1, duration: 0.105, ease: "none" }, 0.65);
+      tl.to("#hero-dyn-2", { opacity: 0, y: -20, duration: 0.03, ease: "power2.in" }, 0.745);
+
+      tl.fromTo("#hero-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.025, ease: "power2.out" }, 0.765);
+      tl.fromTo("#hero-dyn-3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.04, ease: "power3.out" }, 0.765);
+      tl.to("#hero-prog-3", { scaleX: 1, duration: 0.09, ease: "none" }, 0.77);
+
+      tl.fromTo("#hero-cta-shell", { opacity: 0, y: 20, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.065, ease: "back.out(1.4)" }, 0.81);
+      tl.fromTo("#hero-wa-ring", { scale: 1, opacity: 0.95 }, { scale: 2.6, opacity: 0, duration: 0.075, ease: "power2.out" }, 0.86);
+      tl.fromTo("#hero-cta-sheen", { left: "-38%" }, { left: "135%", duration: 0.075, ease: "power2.inOut" }, 0.875);
+      tl.fromTo("#hero-brand-close", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.055, ease: "power2.out" }, 0.85);
+      tl.to({}, { duration: 0.06 }, 0.94);
+
+      tl.time(0, false);
+      return tl;
+    };
+
+    const mountHeroMode = (isMobileMode) => {
+      const heroFilmTl = buildHeroMasterTimeline(isMobileMode);
+      const lambda = isMobileMode ? 14 : 11;
+      let targetP = 0;
+      let smoothP = 0;
+      let rafId = 0;
+      let lastTs = 0;
+
+      const applyHeroState = (progress) => {
+        const clamped = Math.max(0, Math.min(1, progress));
+        heroFilmTl.time(clamped, false);
+        heroStage.dataset.progress = clamped.toFixed(3);
+
+        if (heroScrubFill) heroScrubFill.style.transform = `scaleX(${clamped.toFixed(4)})`;
+        if (heroPctEl) heroPctEl.textContent = `${String(Math.round(clamped * 100)).padStart(2, "0")}%`;
+        if (heroScrollCue) heroScrollCue.classList.toggle("is-hidden", clamped > 0.035);
+
+        const activeDot = clamped < 0.4 ? -1 : clamped < 0.52 ? 0 : clamped < 0.64 ? 1 : clamped < 0.76 ? 2 : 3;
+        heroDots.forEach((dot, i) => dot?.classList.toggle("is-on", i === activeDot));
+        if (heroStepBadge) {
+          const nextStep = `PASO 0${Math.max(1, activeDot + 1)} / 04`;
+          if (nextStep !== lastStepLabel) {
+            lastStepLabel = nextStep;
+            heroStepBadge.textContent = nextStep;
+          }
+        }
+
+        let chapIdx = 4;
+        let label = "OBRA EN VIDA REAL";
+        if (clamped < 0.18) {
+          chapIdx = 0;
+          label = "PLANO AS-BUILT · CA 1";
+        } else if (clamped < 0.35) {
+          chapIdx = 1;
+          label = "ELEVACIONES · CA 7 / CA 3";
+        } else if (clamped < 0.53) {
+          chapIdx = 2;
+          label = "MODELO 3D · CA 13 → CA 11";
+        } else if (clamped < 0.72) {
+          chapIdx = 3;
+          label = "RENDER APROBADO";
+        }
+
+        if (heroStageText && label !== lastStageLabel) {
+          lastStageLabel = label;
+          heroStageText.textContent = label;
+        }
+        if (chapIdx !== activeChapter) {
+          activeChapter = chapIdx;
+          const chapBar = document.getElementById("hero-chapters");
+          heroChapterBtns.forEach((btn, i) => {
+            const on = i === chapIdx;
+            btn.classList.toggle("is-active", on);
+            btn.setAttribute("aria-current", on ? "true" : "false");
+            if (on && chapBar && window.innerWidth <= 960) {
+              const left = btn.offsetLeft - (chapBar.clientWidth - btn.offsetWidth) / 2;
+              chapBar.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+            }
+          });
+        }
+      };
+
+      const tickHero = (now) => {
+        const dt = lastTs ? Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000)) : 1 / 60;
+        lastTs = now;
+        const diff = targetP - smoothP;
+        if (Math.abs(diff) < 0.0002) {
+          smoothP = targetP;
+          applyHeroState(smoothP);
+          rafId = 0;
+          lastTs = 0;
+          return;
+        }
+        const alpha = 1 - Math.exp(-lambda * dt);
+        smoothP += diff * alpha;
+        applyHeroState(smoothP);
+        rafId = window.requestAnimationFrame(tickHero);
+      };
+
+      const scheduleHero = (progress) => {
+        targetP = Math.max(0, Math.min(1, progress));
+        if (!rafId) {
+          lastTs = 0;
+          rafId = window.requestAnimationFrame(tickHero);
+        }
+      };
+
+      applyHeroState(0);
+
+      heroST = ScrollTrigger.create(
+        isMobileMode
+          ? {
+              trigger: heroSection,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: true,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => scheduleHero(self.progress),
+            }
+          : {
+              trigger: heroSection,
+              start: "top top",
+              end: "+=360%",
+              pin: "#hero-pin",
+              anticipatePin: 1,
+              scrub: true,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => scheduleHero(self.progress),
+            }
+      );
+
+      return () => {
+        heroST?.kill();
+        heroST = null;
+        heroFilmTl.kill();
+        if (rafId) window.cancelAnimationFrame(rafId);
+      };
+    };
+
     const heroMm = gsap.matchMedia();
-    heroMm.add("(min-width: 961px)", () => {
-      heroST = ScrollTrigger.create({
-        trigger: heroSection,
-        start: "top top",
-        end: "+=360%",
-        pin: "#hero-pin",
-        anticipatePin: 1,
-        scrub: true,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => scheduleHeroScrub(self.progress),
-      });
-      return () => {
-        heroST?.kill();
-        heroST = null;
-      };
-    });
-    heroMm.add("(max-width: 960px)", () => {
-      heroST = ScrollTrigger.create({
-        trigger: heroSection,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: true,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => scheduleHeroScrub(self.progress),
-      });
-      return () => {
-        heroST?.kill();
-        heroST = null;
-      };
-    });
+    heroMm.add("(min-width: 961px)", () => mountHeroMode(false));
+    heroMm.add("(max-width: 960px)", () => mountHeroMode(true));
 
     heroChapterBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -993,8 +965,6 @@ async function boot() {
         }
       });
     });
-
-    updateHeroHud(0);
   }
 
   /* ------------------------------------------------------------
@@ -1454,92 +1424,139 @@ async function boot() {
       { start: 15.6, end: 18.6, name: "Modula 3D Studio" },
     ];
 
-    const frames = new Array(TOTAL_FRAMES).fill(null);
-    const loading = new Uint8Array(TOTAL_FRAMES);
+    // Off-main-thread ImageBitmap Ring Buffer + Sub-frame Crossfade + dt-normalized Inertial Smoothing
+    const supportsBitmap = typeof window.createImageBitmap === "function" && typeof window.fetch === "function";
+    const RING_RADIUS = isDesktop ? 22 : 12; // Keeps GPU VRAM bounded (<40MB on mobile Safari)
+    const ANCHOR_STEP = 18;
+    const anchorSet = new Set([0, TOTAL_FRAMES - 1]);
+    for (let i = ANCHOR_STEP; i < TOTAL_FRAMES; i += ANCHOR_STEP) anchorSet.add(i);
+
+    const bitmaps = new Map();
+    const pendingLoads = new Set();
+    const loadQueue = [];
+    let inFlight = 0;
+    const MAX_CONCURRENT = isDesktop ? 8 : 6;
 
     let targetFrame = 0;
     let currentFrame = 0;
-    let lastDrawnIndex = -1;
+    let lastDrawnFloat = -1;
     let rafId = 0;
+    let lastRafTs = 0;
     let activeChapter = -1;
 
     const findNearestLoaded = (idx) => {
-      if (frames[idx]) return idx;
+      if (bitmaps.has(idx)) return idx;
       for (let d = 1; d < TOTAL_FRAMES; d += 1) {
-        if (idx - d >= 0 && frames[idx - d]) return idx - d;
-        if (idx + d < TOTAL_FRAMES && frames[idx + d]) return idx + d;
+        if (idx - d >= 0 && bitmaps.has(idx - d)) return idx - d;
+        if (idx + d < TOTAL_FRAMES && bitmaps.has(idx + d)) return idx + d;
       }
       return -1;
     };
 
-    const drawFrame = (idx, force = false) => {
-      if (!ctx) return;
-      const clampedIdx = Math.max(0, Math.min(TOTAL_FRAMES - 1, Math.round(idx)));
-      const drawIdx = findNearestLoaded(clampedIdx);
-      if (drawIdx < 0) return;
-      if (drawIdx === lastDrawnIndex && !force) return;
-      const img = frames[drawIdx];
-      if (!img) return;
-      ctx.drawImage(img, 0, 0, scrubCanvas.width, scrubCanvas.height);
-      lastDrawnIndex = drawIdx;
-      scrubCanvas.dataset.frame = String(drawIdx + 1);
+    const retainRingWindow = (center) => {
+      const min = Math.max(0, center - RING_RADIUS);
+      const max = Math.min(TOTAL_FRAMES - 1, center + RING_RADIUS);
+
+      for (const [idx, bmp] of bitmaps) {
+        if ((idx < min || idx > max) && !anchorSet.has(idx)) {
+          if (typeof bmp.close === "function") bmp.close();
+          bitmaps.delete(idx);
+        }
+      }
+
+      enqueueFrame(center, true);
+      for (let offset = 1; offset <= RING_RADIUS; offset += 1) {
+        if (center + offset <= max) enqueueFrame(center + offset, offset <= 3);
+        if (center - offset >= min) enqueueFrame(center - offset, offset <= 3);
+      }
     };
 
-    // Priority concurrency-capped loader (keyframes first, then full sequence)
-    const loadQueue = [];
-    let inFlight = 0;
-    const MAX_CONCURRENT = 6;
+    const drawSubFrame = (floatIdx, velocityFrames = 0, force = false) => {
+      if (!ctx) return;
+      const clamped = Math.max(0, Math.min(TOTAL_FRAMES - 1, floatIdx));
+      if (!force && Math.abs(clamped - lastDrawnFloat) < 0.008) return;
+
+      const baseIdx = Math.floor(clamped);
+      const nextIdx = Math.min(TOTAL_FRAMES - 1, baseIdx + 1);
+      const frac = clamped - baseIdx;
+
+      const baseBmp = bitmaps.get(baseIdx) || bitmaps.get(findNearestLoaded(baseIdx));
+      if (!baseBmp) return;
+
+      const fastFlick = Math.abs(velocityFrames) > 3.5;
+      ctx.globalAlpha = fastFlick ? 0.74 : 1.0;
+      ctx.drawImage(baseBmp, 0, 0, scrubCanvas.width, scrubCanvas.height);
+
+      if (frac > 0.02 && nextIdx !== baseIdx) {
+        const nextBmp = bitmaps.get(nextIdx);
+        if (nextBmp) {
+          ctx.globalAlpha = fastFlick ? frac * 0.74 : frac;
+          ctx.drawImage(nextBmp, 0, 0, scrubCanvas.width, scrubCanvas.height);
+        }
+      }
+      ctx.globalAlpha = 1.0;
+
+      lastDrawnFloat = clamped;
+      scrubCanvas.dataset.frame = String(Math.round(clamped) + 1);
+    };
 
     const enqueueFrame = (idx, highPriority = false) => {
-      if (idx < 0 || idx >= TOTAL_FRAMES || frames[idx] || loading[idx]) return;
-      loading[idx] = 1;
+      if (idx < 0 || idx >= TOTAL_FRAMES || bitmaps.has(idx) || pendingLoads.has(idx)) return;
+      pendingLoads.add(idx);
       if (highPriority) loadQueue.unshift(idx);
       else loadQueue.push(idx);
       pumpQueue();
     };
 
+    const decodeFrame = async (idx) => {
+      if (supportsBitmap) {
+        const res = await fetch(frameSrc(idx));
+        if (!res.ok) throw new Error("Frame fetch failed");
+        const blob = await res.blob();
+        return createImageBitmap(blob);
+      }
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = frameSrc(idx);
+      });
+    };
+
     const pumpQueue = () => {
       while (inFlight < MAX_CONCURRENT && loadQueue.length > 0) {
         const idx = loadQueue.shift();
+        if (bitmaps.has(idx)) {
+          pendingLoads.delete(idx);
+          continue;
+        }
         inFlight += 1;
-        const img = new Image();
-        img.decoding = "async";
-        img.onload = () => {
-          frames[idx] = img;
-          inFlight -= 1;
-          const desired = Math.round(currentFrame);
-          if (idx === desired || lastDrawnIndex < 0 || Math.abs(idx - desired) < Math.abs(lastDrawnIndex - desired)) {
-            drawFrame(desired, true);
-          }
-          pumpQueue();
-        };
-        img.onerror = () => {
-          inFlight -= 1;
-          pumpQueue();
-        };
-        img.src = frameSrc(idx);
+        decodeFrame(idx)
+          .then((bmp) => {
+            pendingLoads.delete(idx);
+            const center = Math.round(targetFrame);
+            if (Math.abs(idx - center) <= RING_RADIUS + 4 || anchorSet.has(idx)) {
+              bitmaps.set(idx, bmp);
+              if (lastDrawnFloat < 0 || Math.abs(idx - currentFrame) <= 1.5) {
+                drawSubFrame(currentFrame, 0, true);
+              }
+            } else if (typeof bmp.close === "function") {
+              bmp.close();
+            }
+          })
+          .catch(() => {
+            pendingLoads.delete(idx);
+          })
+          .finally(() => {
+            inFlight -= 1;
+            pumpQueue();
+          });
       }
     };
 
-    // Pass 1: Frame 0 immediately + every 8th keyframe across the entire film
-    enqueueFrame(0, true);
-    for (let i = 8; i < TOTAL_FRAMES; i += 8) enqueueFrame(i, false);
-    enqueueFrame(TOTAL_FRAMES - 1, false);
-
-    // Pass 2: Fill all remaining intermediate frames once browser is idle or section approaches
-    let fullPreloadStarted = false;
-    const startFullPreload = () => {
-      if (fullPreloadStarted) return;
-      fullPreloadStarted = true;
-      for (let step = 4; step >= 1; step = Math.floor(step / 2)) {
-        for (let i = 0; i < TOTAL_FRAMES; i += step) enqueueFrame(i, false);
-      }
-    };
-    if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(startFullPreload, { timeout: 1200 });
-    } else {
-      window.setTimeout(startFullPreload, 400);
-    }
+    anchorSet.forEach((idx) => enqueueFrame(idx, idx === 0));
+    retainRingWindow(0);
 
     const updateHud = (progress) => {
       const clamped = Math.max(0, Math.min(1, progress));
@@ -1568,26 +1585,35 @@ async function boot() {
       }
     };
 
-    const tickScrub = () => {
+    const scrubLambda = isDesktop ? 10.5 : 14.5;
+
+    const tickScrub = (now) => {
+      const dt = lastRafTs ? Math.min(0.05, Math.max(0.001, (now - lastRafTs) / 1000)) : 1 / 60;
+      lastRafTs = now;
       const diff = targetFrame - currentFrame;
-      if (Math.abs(diff) < 0.08) {
+
+      if (Math.abs(diff) < 0.015) {
         currentFrame = targetFrame;
+        drawSubFrame(currentFrame, 0, true);
         rafId = 0;
-      } else {
-        currentFrame += diff * 0.24;
-        rafId = window.requestAnimationFrame(tickScrub);
+        lastRafTs = 0;
+        return;
       }
-      const rounded = Math.round(currentFrame);
-      if (!frames[rounded]) enqueueFrame(rounded, true);
-      drawFrame(rounded);
+
+      const alpha = 1 - Math.exp(-scrubLambda * dt);
+      currentFrame += diff * alpha;
+      retainRingWindow(Math.round(currentFrame));
+      drawSubFrame(currentFrame, diff);
+      rafId = window.requestAnimationFrame(tickScrub);
     };
 
     const scheduleScrub = (progress) => {
-      startFullPreload();
       const clamped = Math.max(0, Math.min(1, progress));
       targetFrame = clamped * (TOTAL_FRAMES - 1);
+      retainRingWindow(Math.round(targetFrame));
       updateHud(clamped);
       if (!rafId) {
+        lastRafTs = 0;
         rafId = window.requestAnimationFrame(tickScrub);
       }
     };

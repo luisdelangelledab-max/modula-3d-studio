@@ -672,10 +672,173 @@ p {
   inset: 0;
   z-index: 1;
   overflow: hidden;
-  background: #1b1d20 url("assets/hero-depa-frames/f-001.webp") center/cover no-repeat;
+  background: #1b1d20;
+  contain: strict;
 }
 
-.hero-scrub-canvas,
+.hero-gpu-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
+  background: #1b1d20;
+}
+
+.hero-draft-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image:
+    linear-gradient(to right, rgba(200, 168, 124, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(200, 168, 124, 0.08) 1px, transparent 1px);
+  background-size: 56px 56px;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.hero-gpu-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  will-change: transform, opacity, clip-path;
+}
+
+#hero-s1 { z-index: 2; background: #1b1d20; opacity: 1; }
+#hero-s2 { z-index: 3; background: #1d1f22; }
+#hero-s3 { z-index: 4; background: #1e2023; }
+#hero-s4 { z-index: 5; background: #16171a; clip-path: inset(12% 10% 12% 10%); }
+#hero-s5 { z-index: 6; background: #16171a; clip-path: inset(0% 0% 0% 100%); }
+
+.hero-gpu-plate {
+  position: absolute;
+  inset: -4%;
+}
+
+.hero-gpu-plate img {
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  object-position: 42% 50%;
+  display: block;
+  will-change: transform;
+}
+
+.hero-laser-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 4%, var(--champan-claro) 50%, transparent 96%);
+  box-shadow: 0 0 22px rgba(227, 201, 166, 0.85);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.hero-elev-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: rgba(200, 168, 124, 0.48);
+}
+
+.hero-elev-pane {
+  position: relative;
+  overflow: hidden;
+  background: #1d1f22;
+}
+
+.hero-elev-pane img {
+  position: absolute;
+  inset: -16px;
+  width: calc(100% + 32px);
+  height: calc(100% + 32px);
+  object-fit: cover;
+  display: block;
+  will-change: transform;
+}
+
+.hero-elev-pane.is-a img {
+  object-position: 36% 54%;
+}
+
+.hero-elev-pane.is-b img {
+  object-position: 42% 56%;
+}
+
+.hero-iso-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: clip-path;
+}
+
+.hero-iso-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 34% 50%;
+  display: block;
+  will-change: transform;
+}
+
+.hero-iso-solid {
+  clip-path: inset(0% 100% 0% 0%);
+}
+
+.hero-iso-solid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 20, 24, 0.34);
+  pointer-events: none;
+}
+
+.hero-photo-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.hero-photo-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 54% 50%;
+  display: block;
+  will-change: transform;
+}
+
+.hero-wipe-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2.5px;
+  z-index: 8;
+  background: linear-gradient(90deg, transparent 0%, var(--champan-claro) 16%, #fff7eb 50%, var(--champan-claro) 84%, transparent 100%);
+  box-shadow: 0 0 26px rgba(227, 201, 166, 0.9);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.hero-wipe-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2.5px;
+  z-index: 8;
+  background: linear-gradient(180deg, transparent 0%, var(--champan-claro) 16%, #fff7eb 50%, var(--champan-claro) 84%, transparent 100%);
+  box-shadow: 0 0 26px rgba(227, 201, 166, 0.9);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
 .hero-fallback-video {
   position: absolute;
   inset: 0;
@@ -689,6 +852,7 @@ p {
 .hero-film-scrim {
   position: absolute;
   inset: 0;
+  z-index: 10;
   pointer-events: none;
   background:
     linear-gradient(90deg, rgba(18, 20, 23, 0.9) 0%, rgba(18, 20, 23, 0.72) 48%, rgba(18, 20, 23, 0.24) 100%),
@@ -3174,10 +3338,45 @@ html.reduce .film-scroll-cue {
   }
 
   .hero-film-media {
-    background-image: url("assets/hero-mobile-frames/f-001.webp");
+    background: #1b1d20;
   }
 
-  .hero-scrub-canvas,
+  .hero-gpu-plate img {
+    object-position: 39% 50%;
+  }
+
+  .hero-elev-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1.08fr 0.92fr;
+  }
+
+  .hero-elev-pane.is-a img {
+    object-position: 34% 64%;
+  }
+
+  .hero-elev-pane.is-b img {
+    object-position: 46% 68%;
+  }
+
+  .hero-iso-layer img {
+    object-position: 43% 49%;
+  }
+
+  .hero-iso-solid {
+    clip-path: inset(0% 0% 100% 0%);
+  }
+
+  /* Sized by viewport height on mobile portrait so GSAP translates xPercent purely on GPU compositor */
+  .hero-photo-stage img {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    object-fit: initial;
+  }
+
   .hero-fallback-video {
     object-position: 50% 50%;
   }

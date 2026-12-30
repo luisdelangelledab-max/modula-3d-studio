@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261229-9">
+  <link rel="stylesheet" href="styles.css?v=20261229-10">
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -89,14 +89,56 @@
         <section class="hero hero-film" id="hero" data-theme="dark">
           <div class="hero-film-pin" id="hero-pin">
             <div class="hero-film-media" id="hero-film-media">
-              <canvas
-                class="hero-scrub-canvas"
-                id="hero-scrub-canvas"
-                width="1280"
-                height="720"
-                role="img"
-                aria-label="Recorrido interactivo ligado al scroll del proyecto DEPA principal: del plano constructivo al render aprobado y la cocina en vida real"
-              ></canvas>
+              <div class="hero-gpu-stage" id="hero-gpu-stage" role="img" aria-label="Recorrido interactivo ligado al scroll del proyecto DEPA principal: del plano constructivo al render aprobado y la cocina en vida real">
+                <div class="hero-draft-grid" aria-hidden="true"></div>
+
+                <!-- 01: PLANTA CA 1 (pre-graded dark charcoal + champagne ink, zero runtime CSS filter) -->
+                <div class="hero-gpu-scene" id="hero-s1">
+                  <div class="hero-gpu-plate">
+                    <img id="hero-img-planta" src="assets/hero-mobile-plates/ca01-planta.webp?v=20261229-10" alt="" width="1191" height="842" fetchpriority="high" decoding="async">
+                  </div>
+                  <div class="hero-laser-h" id="hero-laser-s1"></div>
+                </div>
+
+                <!-- 02: ELEVACIONES CA 7 + CA 3 (2 columnas en escritorio / pila vertical 2 filas en móvil) -->
+                <div class="hero-gpu-scene" id="hero-s2">
+                  <div class="hero-elev-grid">
+                    <div class="hero-elev-pane is-a">
+                      <img id="hero-img-torre" src="assets/hero-mobile-plates/ca07-torre.webp?v=20261229-10" alt="" width="1191" height="842" decoding="async">
+                    </div>
+                    <div class="hero-elev-pane is-b">
+                      <img id="hero-img-isla" src="assets/hero-mobile-plates/ca03-isla.webp?v=20261229-10" alt="" width="1191" height="842" decoding="async">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 03: ISOMÉTRICO 1:1 X-RAY WIREFRAME -> SÓLIDO 3D -->
+                <div class="hero-gpu-scene" id="hero-s3">
+                  <div class="hero-iso-layer">
+                    <img id="hero-img-iso-wire" src="assets/hero-mobile-plates/ca13-iso-wire.webp?v=20261229-10" alt="" width="1191" height="842" decoding="async">
+                  </div>
+                  <div class="hero-iso-layer hero-iso-solid" id="hero-iso-solid-wrap">
+                    <img id="hero-img-iso-solid" src="assets/hero-mobile-plates/ca11-iso-solid.webp?v=20261229-10" alt="" width="1192" height="842" decoding="async">
+                  </div>
+                </div>
+
+                <!-- 04: RENDER APROBADO (GPU compositor transform pan) -->
+                <div class="hero-gpu-scene" id="hero-s4">
+                  <div class="hero-photo-stage">
+                    <img id="hero-img-render" src="assets/hero-mobile-plates/render-cocina.webp?v=20261229-10" alt="" width="1440" height="956" decoding="async">
+                  </div>
+                </div>
+
+                <!-- 05: FOTO REAL EN VIDA DIARIA (GPU compositor transform pan + haz champán) -->
+                <div class="hero-gpu-scene" id="hero-s5">
+                  <div class="hero-photo-stage">
+                    <img id="hero-img-real" src="assets/hero-mobile-plates/foto-real-cocina.webp?v=20261229-10" alt="" width="1440" height="954" decoding="async">
+                  </div>
+                </div>
+
+                <div class="hero-wipe-h" id="hero-wipe-h" aria-hidden="true"></div>
+                <div class="hero-wipe-v" id="hero-wipe-v" aria-hidden="true"></div>
+              </div>
               <noscript>
                 <video
                   class="hero-fallback-video"
@@ -104,7 +146,7 @@
                   loop
                   playsinline
                   controls
-                  poster="assets/hero-depa-frames/f-001.webp"
+                  poster="assets/cierre-depa-poster.webp?v=20261229-4"
                   width="1280"
                   height="720"
                 >
@@ -1182,6 +1224,6 @@
   <script src="vendor/DrawSVGPlugin.min.js"></script>
   <script src="vendor/ScrollToPlugin.min.js"></script>
   <script src="vendor/CustomEase.min.js"></script>
-  <script type="module" src="main.js?v=20261229-9"></script>
+  <script type="module" src="main.js?v=20261229-10"></script>
 </body>
 </html>
