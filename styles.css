@@ -2740,7 +2740,7 @@ p {
 
 @media (max-width: 960px) {
   .film-scrub-runway {
-    min-height: 300svh;
+    min-height: 360svh;
   }
   .film-scrub-pin {
     position: sticky;
@@ -3323,7 +3323,7 @@ html.reduce .film-scroll-cue {
   }
 
   .hero.hero-film {
-    min-height: 410svh;
+    min-height: 500svh;
     padding: 0;
     display: block;
     overflow: visible;

@@ -582,7 +582,7 @@ async function boot() {
     smoother = ScrollSmoother.create({
       wrapper: "#smooth-wrapper",
       content: "#smooth-content",
-      smooth: 1.05,
+      smooth: 1.25,
       effects: false,
       normalizeScroll: false,
     });
@@ -783,46 +783,46 @@ async function boot() {
         tl.fromTo("#hero-img-real", { scale: 1.08, xPercent: 0 }, { scale: 1.0, xPercent: 0, duration: 0.28, ease: "power2.out" }, 0.72);
       }
 
-      // ---- 5-STEP PROGRESSIVE INTERACTIVE HERO CHOREOGRAPHY (0.00 -> 1.00) ----
-      tl.fromTo("#hero-w1", { opacity: 1, y: 0 }, { opacity: 1, y: 0, duration: 0.04, ease: "none" }, 0);
-      tl.fromTo("#hero-w2", { opacity: 0.9, y: 0 }, { opacity: 1, y: 0, duration: 0.05, ease: "power2.out" }, 0);
-      tl.fromTo("#hero-w3", { opacity: 0.86, scale: 0.97, transformOrigin: "left center" }, { opacity: 1, scale: 1, duration: 0.08, ease: "power3.out" }, 0);
-      tl.to("#hero-q1-rule-wrap", { opacity: 1, duration: 0.02 }, 0.025);
-      tl.to("#hero-q1-rule-fill", { scaleX: 1, duration: 0.1, ease: "power2.inOut" }, 0.03);
+      // ---- 5-STEP PROGRESSIVE INTERACTIVE HERO CHOREOGRAPHY (slower, deliberate title cadence) ----
+      tl.fromTo("#hero-w1", { opacity: 1, y: 0 }, { opacity: 1, y: 0, duration: 0.05, ease: "none" }, 0);
+      tl.fromTo("#hero-w2", { opacity: 0.85, y: 0 }, { opacity: 1, y: 0, duration: 0.09, ease: "power2.out" }, 0.0);
+      tl.fromTo("#hero-w3", { opacity: 0.78, scale: 0.96, transformOrigin: "left center" }, { opacity: 1, scale: 1, duration: 0.13, ease: "power3.out" }, 0.03);
+      tl.to("#hero-q1-rule-wrap", { opacity: 1, duration: 0.03 }, 0.055);
+      tl.to("#hero-q1-rule-fill", { scaleX: 1, duration: 0.14, ease: "power2.inOut" }, 0.06);
 
-      tl.fromTo("#hero-sec-0", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.045, ease: "back.out(1.4)" }, 0.15);
-      tl.fromTo("#hero-sec-1", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.045, ease: "back.out(1.4)" }, 0.185);
-      tl.fromTo("#hero-sec-2", { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.03, ease: "power2.out" }, 0.22);
-      tl.fromTo("#hero-sec-3", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.05, ease: "back.out(1.4)" }, 0.24);
+      tl.fromTo("#hero-sec-0", { opacity: 0, y: 18, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.06, ease: "back.out(1.3)" }, 0.18);
+      tl.fromTo("#hero-sec-1", { opacity: 0, y: 18, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.06, ease: "back.out(1.3)" }, 0.22);
+      tl.fromTo("#hero-sec-2", { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.04, ease: "power2.out" }, 0.26);
+      tl.fromTo("#hero-sec-3", { opacity: 0, y: 18, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.065, ease: "back.out(1.3)" }, 0.285);
 
-      tl.fromTo("#hero-mid-wrap", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.065, ease: "power3.out" }, 0.31);
-      tl.to("#hero-mid-rule", { scaleY: 1, duration: 0.055, ease: "power3.out" }, 0.325);
+      tl.fromTo("#hero-mid-wrap", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.08, ease: "power3.out" }, 0.345);
+      tl.to("#hero-mid-rule", { scaleY: 1, duration: 0.07, ease: "power3.out" }, 0.36);
 
-      tl.fromTo("#hero-rotator-block", { opacity: 0, y: 18, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.055, ease: "power3.out" }, 0.38);
+      tl.fromTo("#hero-rotator-block", { opacity: 0, y: 18, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.065, ease: "power3.out" }, 0.405);
 
-      tl.fromTo("#hero-dyn-0", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.04, ease: "power3.out" }, 0.405);
-      tl.to("#hero-prog-0", { scaleX: 1, duration: 0.105, ease: "none" }, 0.41);
-      tl.to("#hero-dyn-0", { opacity: 0, y: -20, duration: 0.03, ease: "power2.in" }, 0.505);
+      tl.fromTo("#hero-dyn-0", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.045, ease: "power3.out" }, 0.425);
+      tl.to("#hero-prog-0", { scaleX: 1, duration: 0.10, ease: "none" }, 0.43);
+      tl.to("#hero-dyn-0", { opacity: 0, y: -20, duration: 0.032, ease: "power2.in" }, 0.52);
 
-      tl.fromTo("#hero-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.025, ease: "power2.out" }, 0.525);
-      tl.fromTo("#hero-dyn-1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.04, ease: "power3.out" }, 0.525);
-      tl.to("#hero-prog-1", { scaleX: 1, duration: 0.105, ease: "none" }, 0.53);
-      tl.to("#hero-dyn-1", { opacity: 0, y: -20, duration: 0.03, ease: "power2.in" }, 0.625);
+      tl.fromTo("#hero-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.025, ease: "power2.out" }, 0.54);
+      tl.fromTo("#hero-dyn-1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.045, ease: "power3.out" }, 0.54);
+      tl.to("#hero-prog-1", { scaleX: 1, duration: 0.10, ease: "none" }, 0.545);
+      tl.to("#hero-dyn-1", { opacity: 0, y: -20, duration: 0.032, ease: "power2.in" }, 0.635);
 
-      tl.fromTo("#hero-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.025, ease: "power2.out" }, 0.645);
-      tl.fromTo("#hero-dyn-2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.04, ease: "power3.out" }, 0.645);
-      tl.to("#hero-prog-2", { scaleX: 1, duration: 0.105, ease: "none" }, 0.65);
-      tl.to("#hero-dyn-2", { opacity: 0, y: -20, duration: 0.03, ease: "power2.in" }, 0.745);
+      tl.fromTo("#hero-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.025, ease: "power2.out" }, 0.655);
+      tl.fromTo("#hero-dyn-2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.045, ease: "power3.out" }, 0.655);
+      tl.to("#hero-prog-2", { scaleX: 1, duration: 0.10, ease: "none" }, 0.66);
+      tl.to("#hero-dyn-2", { opacity: 0, y: -20, duration: 0.032, ease: "power2.in" }, 0.75);
 
-      tl.fromTo("#hero-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.025, ease: "power2.out" }, 0.765);
-      tl.fromTo("#hero-dyn-3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.04, ease: "power3.out" }, 0.765);
-      tl.to("#hero-prog-3", { scaleX: 1, duration: 0.09, ease: "none" }, 0.77);
+      tl.fromTo("#hero-rotator-edge", { opacity: 0.4 }, { opacity: 1, duration: 0.025, ease: "power2.out" }, 0.77);
+      tl.fromTo("#hero-dyn-3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.045, ease: "power3.out" }, 0.77);
+      tl.to("#hero-prog-3", { scaleX: 1, duration: 0.085, ease: "none" }, 0.775);
 
-      tl.fromTo("#hero-cta-shell", { opacity: 0, y: 20, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.065, ease: "back.out(1.4)" }, 0.81);
-      tl.fromTo("#hero-wa-ring", { scale: 1, opacity: 0.95 }, { scale: 2.6, opacity: 0, duration: 0.075, ease: "power2.out" }, 0.86);
-      tl.fromTo("#hero-cta-sheen", { left: "-38%" }, { left: "135%", duration: 0.075, ease: "power2.inOut" }, 0.875);
-      tl.fromTo("#hero-brand-close", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.055, ease: "power2.out" }, 0.85);
-      tl.to({}, { duration: 0.06 }, 0.94);
+      tl.fromTo("#hero-cta-shell", { opacity: 0, y: 20, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.07, ease: "back.out(1.4)" }, 0.825);
+      tl.fromTo("#hero-wa-ring", { scale: 1, opacity: 0.95 }, { scale: 2.6, opacity: 0, duration: 0.08, ease: "power2.out" }, 0.875);
+      tl.fromTo("#hero-cta-sheen", { left: "-38%" }, { left: "135%", duration: 0.08, ease: "power2.inOut" }, 0.89);
+      tl.fromTo("#hero-brand-close", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.06, ease: "power2.out" }, 0.865);
+      tl.to({}, { duration: 0.05 }, 0.95);
 
       tl.time(0, false);
       return tl;
@@ -830,7 +830,7 @@ async function boot() {
 
     const mountHeroMode = (isMobileMode) => {
       const heroFilmTl = buildHeroMasterTimeline(isMobileMode);
-      const lambda = isMobileMode ? 14 : 11;
+      const lambda = isMobileMode ? 9.5 : 7.5;
       let targetP = 0;
       let smoothP = 0;
       let rafId = 0;
@@ -930,7 +930,7 @@ async function boot() {
           : {
               trigger: heroSection,
               start: "top top",
-              end: "+=360%",
+              end: "+=440%",
               pin: "#hero-pin",
               anticipatePin: 1,
               scrub: true,
@@ -1184,7 +1184,7 @@ async function boot() {
     const applyWords = (p) => {
       const count = words.length;
       words.forEach((word, idx) => {
-        const local = Math.max(0, Math.min(1, p * (count + 1.4) - idx * 0.92));
+        const local = Math.max(0, Math.min(1, p * (count + 2.4) - idx * 1.15));
         word.style.setProperty("--word-progress", local.toFixed(3));
       });
     };
@@ -1205,7 +1205,7 @@ async function boot() {
       whenLoaderGone(() => {
         gsap.to(state, {
           p: 1,
-          duration: HERO_TITLE_DURATION,
+          duration: 2.4,
           ease: "power2.out",
           onUpdate: () => applyWords(state.p),
         });
@@ -1229,17 +1229,17 @@ async function boot() {
     const triggerEl = heading.id === "manifesto-line" ? heading.closest(".manifesto") || heading : heading;
     ScrollTrigger.create({
       trigger: isCierreHeading ? heading.closest("#cierre") || heading : triggerEl,
-      start: isCierreHeading ? "top 95%" : "top 92%",
-      end: isCierreHeading ? "bottom bottom" : "top 44%",
-      scrub: 0.55,
+      start: isCierreHeading ? "top 96%" : "top 94%",
+      end: isCierreHeading ? "bottom bottom" : "top 22%",
+      scrub: isDesktop ? 1.45 : 1.2,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
         const p = self.progress;
-        // Words focus progressively across 0..0.82 of scroll discovery
-        applyWords(Math.min(1, p / 0.82));
-        // Kicker, body, chips and CTA follow cleanly after title leads (0.58..1.0)
+        // Slower, unhurried word-by-word reveal across 0..0.95 of the extended 72vh scroll span
+        applyWords(Math.min(1, p / 0.95));
+        // Kicker, body, chips and CTA follow cleanly after title leads (0.65..1.0)
         if (followers.length) {
-          setFollowersAlpha(Math.max(0, Math.min(1, (p - 0.58) / 0.42)));
+          setFollowersAlpha(Math.max(0, Math.min(1, (p - 0.65) / 0.35)));
         }
       },
     });
@@ -1585,7 +1585,7 @@ async function boot() {
       }
     };
 
-    const scrubLambda = isDesktop ? 10.5 : 14.5;
+    const scrubLambda = isDesktop ? 7.5 : 10.5;
 
     const tickScrub = (now) => {
       const dt = lastRafTs ? Math.min(0.05, Math.max(0.001, (now - lastRafTs) / 1000)) : 1 / 60;
@@ -1624,7 +1624,7 @@ async function boot() {
       filmST = ScrollTrigger.create({
         trigger: scrubRunway,
         start: "top top",
-        end: "+=340%",
+        end: "+=400%",
         pin: "#film-scroll-pin",
         anticipatePin: 1,
         scrub: true,
