@@ -329,9 +329,9 @@ async function boot() {
   const phaseLabel = document.getElementById("plano-phase-label");
   const svgWrap = document.getElementById("elevation-svg-wrap");
   const phaseTexts = [
-    "Elevación as-built · líneas constructivas",
-    "Despiece 3D · paneles, holguras y herrajes",
-    "Mueble ensamblado · listo para aprobar y maquinar",
+    "Dibujo de frente, con las medidas del espacio",
+    "Piezas en 3D, con grosores, espacios y bisagras",
+    "Mueble armado, listo para aprobar y fabricar",
   ];
 
   const applyPlanoVisualState = (modeIndex) => {
@@ -451,7 +451,7 @@ async function boot() {
     if (resCounterNum) resCounterNum.textContent = `${String(targetIdx + 1).padStart(2, "0")} / ${String(resSlides.length).padStart(2, "0")}`;
     if (resCounterFill) resCounterFill.style.transform = `scaleX(${((targetIdx + 1) / resSlides.length).toFixed(3)})`;
     if (resCounterName) resCounterName.textContent = nextSlide.dataset.label || "";
-    if (resCapSeal) resCapSeal.textContent = nextSlide.dataset.seal || "RENDER";
+    if (resCapSeal) resCapSeal.textContent = nextSlide.dataset.seal || "IMAGEN";
     if (resCapText) resCapText.textContent = nextSlide.dataset.cap || "";
     updateResOverlay(targetIdx, nextSlide);
 
@@ -640,7 +640,7 @@ async function boot() {
     }
     const stageTxt = document.getElementById("hero-stage-text");
     const pctTxt = document.getElementById("hero-pct");
-    if (stageTxt) stageTxt.textContent = "OBRA EN VIDA REAL";
+    if (stageTxt) stageTxt.textContent = "EN EL ESPACIO";
     if (pctTxt) pctTxt.textContent = "100%";
   }
 
@@ -949,19 +949,19 @@ async function boot() {
         }
 
         let chapIdx = 4;
-        let label = "OBRA EN VIDA REAL";
+        let label = "EN EL ESPACIO";
         if (clamped < 0.18) {
           chapIdx = 0;
-          label = "PLANO AS-BUILT · CA 1";
+          label = "DIBUJO DEL ESPACIO";
         } else if (clamped < 0.35) {
           chapIdx = 1;
-          label = "ELEVACIONES · CA 7 / CA 3";
+          label = "DIBUJOS DE FRENTE";
         } else if (clamped < 0.53) {
           chapIdx = 2;
-          label = "MODELO 3D · CA 13 → CA 11";
+          label = "MODELO 3D";
         } else if (clamped < 0.72) {
           chapIdx = 3;
-          label = "RENDER APROBADO";
+          label = "IMAGEN APROBADA";
         }
 
         if (heroStageText && label !== lastStageLabel) {
@@ -1314,7 +1314,8 @@ async function boot() {
       return;
     }
 
-    if (heading.closest("#cadena")) {
+    if (heading.closest("#plano") || heading.closest("#cadena")) {
+      const section = heading.closest("#plano") || heading.closest("#cadena");
       applyWords(0);
       if (followers.length) setFollowersAlpha(0);
       const state = { p: 0, played: false };
@@ -1338,12 +1339,12 @@ async function boot() {
         }
       };
       ScrollTrigger.create({
-        trigger: heading.closest("#cadena"),
+        trigger: section,
         start: "top 78%",
         once: true,
         onEnter: playTitle,
       });
-      if (heading.closest("#cadena").getBoundingClientRect().top < window.innerHeight * 0.86) playTitle();
+      if (section.getBoundingClientRect().top < window.innerHeight * 0.86) playTitle();
       return;
     }
 
@@ -1565,12 +1566,12 @@ async function boot() {
     const frameSrc = (i) => `assets/proceso-frames/f-${String(i + 1).padStart(3, "0")}.webp`;
 
     const chapters = [
-      { start: 0, end: 3.0, name: "Elevación 2D" },
-      { start: 3.0, end: 6.2, name: "Despiece 3D" },
-      { start: 6.2, end: 9.0, name: "Maquinado CNC" },
-      { start: 9.0, end: 12.2, name: "Ensamble y herrajes" },
-      { start: 12.2, end: 15.6, name: "Cocina en su espacio" },
-      { start: 15.6, end: 18.6, name: "Modula 3D Studio" },
+      { start: 0, end: 3.0, name: "Dibujo de frente" },
+      { start: 3.0, end: 6.2, name: "Piezas en 3D" },
+      { start: 6.2, end: 9.0, name: "Corte en máquina" },
+      { start: 9.0, end: 12.2, name: "Bisagras" },
+      { start: 12.2, end: 15.6, name: "Cocina terminada" },
+      { start: 15.6, end: 18.6, name: "Modula 3D" },
     ];
 
     // Off-main-thread ImageBitmap Ring Buffer + Sub-frame Crossfade + dt-normalized Inertial Smoothing
